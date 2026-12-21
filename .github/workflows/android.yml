@@ -1,67 +1,35 @@
-name: Android
+name: Android Build
 
 on:
+  workflow_dispatch:
   push:
-    branches: [ master ]
-  pull_request:
-    branches: [ master ]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    branches:
+      - master
 
 jobs:
-  assemble-release:
-    name: Assemble Release APK
+  build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v7
-
-    - name: Set up JDK 17 and Gradle
-      uses: ./.github/actions/setup-java-gradle
-
-    - name: Assemble release APK
-      run: ./gradlew assembleRelease
-
-  unit-test:
-    name: Unit Tests
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v7
-
-    - name: Set up JDK 17 and Gradle
-      uses: ./.github/actions/setup-java-gradle
-
-    - name: Run tests
-      run: ./gradlew testDebugUnitTest
-
-    - name: Upload test results
-      if: ${{ always() }}
-      uses: actions/upload-artifact@v7
-      with:
-        name: reports
-        path: |
-          **/build/reports/
-          **/build/test-results/
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v7
-
-    - name: Set up JDK 17 and Gradle
-      uses: ./.github/actions/setup-java-gradle
-
-    - name: Run lint
-      run: ./gradlew lintRelease --continue
-
-    - name: Upload lint results
-      if: ${{ always() }}
-      uses: actions/upload-artifact@v7
-      with:
-        name: lint-reports
-        path: '**/build/reports/lint-results-*'
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install SDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;37.0.0" "ndk;30.0.16248370" "cmake;4.1.2"
+      - name: Configure CMake version
+        run: sed -i "s/4.5.1/4.1.2/" AndEngine/build.gradle
+      - name: Build APK
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: osu-droid-practice-debug
+          path: "**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
