@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONArray
+import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ToastLogger
 import ru.nsu.ccfit.zuev.osu.menu.*
@@ -139,6 +140,12 @@ object Multiplayer {
     fun connectFromLink(link: Uri) {
 
         if (isConnected) {
+            return
+        }
+
+        if (Config.isForceOfflinePractice()) {
+            isMultiplayer = false
+            ToastLogger.showText("Forced offline practice mode is enabled.", true)
             return
         }
 

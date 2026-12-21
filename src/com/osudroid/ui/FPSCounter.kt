@@ -128,7 +128,7 @@ class FPSCounter : UIText() {
     }
 
     private fun updatePresentedFrameTracking() {
-        val shouldTrack = isVisible && Config.getFrameLimiter().isVSync
+        val shouldTrack = isVisible && Config.isVsyncEnabled()
 
         if (shouldTrack != isTrackingPresentedFrames) {
             isTrackingPresentedFrames = shouldTrack

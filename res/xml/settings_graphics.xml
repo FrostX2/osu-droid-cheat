@@ -43,9 +43,16 @@
             android:title="@string/opt_fps_title"
             app:layout="@layout/settings_preference_checkbox" />
 
-        <!-- The default value is the stored value of FrameLimiterMode.VSync. The options come from FrameLimiterMode. -->
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="vsyncEnabled"
+            android:summary="@string/opt_vsync_summary"
+            android:title="@string/opt_vsync_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <!-- The default value is the stored value of FrameLimiterMode.MatchRefreshRate. The options come from FrameLimiterMode. -->
         <com.reco1l.osu.ui.SelectPreference
-            android:defaultValue="1"
+            android:defaultValue="-10"
             android:key="frameLimiter"
             android:summary="@string/opt_frame_limiter_summary"
             android:title="@string/opt_frame_limiter_title" />

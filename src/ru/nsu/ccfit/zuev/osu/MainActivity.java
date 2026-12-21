@@ -135,6 +135,7 @@ public class MainActivity extends BaseGameActivity implements
      * The frame limiter mode that was last applied to the render surface, or <code>null</code> if none was yet.
      */
     private FrameLimiterMode appliedFrameLimiterMode;
+    private boolean vsyncEnabled = true;
 
     private float maxRefreshRate = 60;
     private int maxRefreshRateModeId = 0;
@@ -399,7 +400,11 @@ public class MainActivity extends BaseGameActivity implements
                     if (roomInviteLink != null) {
                         final Uri inviteLink = roomInviteLink;
                         roomInviteLink = null;
-                        Multiplayer.connectFromLink(inviteLink);
+                        if (Config.isForceOfflinePractice()) {
+                            ToastLogger.showText(StringTable.get(com.osudroid.resources.R.string.multiplayer_not_online), true);
+                        } else {
+                            Multiplayer.connectFromLink(inviteLink);
+                        }
                     } else if (willReplay) {
                         GlobalManager.getInstance().getMainScene().watchReplay(fileToAdd);
                         fileToAdd = null;
@@ -812,7 +817,11 @@ public class MainActivity extends BaseGameActivity implements
                         }
                     }
 
-                    Multiplayer.connectFromLink(roomInviteLink);
+                    if (Config.isForceOfflinePractice()) {
+                        ToastLogger.showText(StringTable.get(com.osudroid.resources.R.string.multiplayer_not_online), true);
+                    } else {
+                        Multiplayer.connectFromLink(roomInviteLink);
+                    }
                     roomInviteLink = null;
                 });
 
@@ -1218,39 +1227,45 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     /**
-     * Applies a frame limiter setting to the render surface and the update clock.
+     * Applies frame pacing settings to the render surface and the update clock.
      *
-     * @param mode The frame limiter mode to apply.
+     * @param mode The frame limit mode to apply.
      */
     public void applyFrameLimiterSetting(FrameLimiterMode mode) {
-        boolean lowLatency = mode == FrameLimiterMode.VSyncLowLatency;
-        boolean vsync = mode.isVSync();
+        applyFrameLimiterSetting(mode, Config.isVsyncEnabled());
+    }
 
-        // Every frame gets a presentation time, and with vertical sync on, a Choreographer callback paces the loop
-        // instead of the swap interval. The next update only starts after that wait, so it samples input as late as
-        // possible.
+    /**
+     * Applies frame pacing settings to the render surface and the update clock.
+     *
+     * @param mode  The frame limit mode to apply.
+     * @param vsync Whether vertical sync should pace rendering.
+     */
+    public void applyFrameLimiterSetting(FrameLimiterMode mode, boolean vsync) {
         if (mRenderSurfaceView != null) {
             mRenderSurfaceView.setVSyncEnabled(vsync);
-            mRenderSurfaceView.setPresentationTimeEnabled(mode != FrameLimiterMode.VSync);
-            mRenderSurfaceView.setChoreographerPacingEnabled(lowLatency);
+            // With VSync off, presentation timestamps let the compositor drop queued frames instead of presenting
+            // every rendered frame in order. With VSync on, keep automatic timestamps.
+            mRenderSurfaceView.setPresentationTimeEnabled(!vsync);
+            mRenderSurfaceView.setChoreographerPacingEnabled(false);
 
-            // Only a change of mode invalidates the measurements, not a refresh rate change that re-applies the same one.
-            if (appliedFrameLimiterMode != null && appliedFrameLimiterMode != mode) {
+            // Only a change of pacing configuration invalidates the measurements.
+            if ((appliedFrameLimiterMode != null && appliedFrameLimiterMode != mode) || this.vsyncEnabled != vsync) {
                 mRenderSurfaceView.resetPresentedFrameTracking();
             }
 
             appliedFrameLimiterMode = mode;
+            this.vsyncEnabled = vsync;
         }
 
         if (mEngine != null) {
-            mEngine.setReleaseUpdateAfterSwap(lowLatency);
+            mEngine.setReleaseUpdateAfterSwap(false);
         }
 
-        // With vertical sync on, the display paces the loop and the hard limit is never reached, which keeps the
-        // previous behavior intact. Without it, the clock is the only thing pacing the loop.
-        float maximumUpdateHz = mode.getRefreshRateMultiple() > 0
-            ? Math.min(currentRefreshRate * mode.getRefreshRateMultiple(), MAXIMUM_UPDATE_HZ)
-            : MAXIMUM_UPDATE_HZ;
+        // The clock is always capped. "Match refresh rate" follows the current display refresh.
+        float maximumUpdateHz = mode == FrameLimiterMode.MatchRefreshRate
+            ? Math.min(currentRefreshRate, MAXIMUM_UPDATE_HZ)
+            : Math.min(mode.getTargetFps(), MAXIMUM_UPDATE_HZ);
 
         if (mEngine instanceof UIEngine uiEngine) {
             // The clock is read on the update thread, so change it there.
@@ -1345,7 +1360,9 @@ public class MainActivity extends BaseGameActivity implements
                 if (beatmapLink != null) {
                     pendingBeatmapLink.set(beatmapLink);
                 } else if (data.toString().startsWith(LobbyAPI.INVITE_HOST)) {
-                    roomInviteLink = data;
+                    if (!Config.isForceOfflinePractice()) {
+                        roomInviteLink = data;
+                    }
                 } else if ("osu".equalsIgnoreCase(data.getScheme())) {
                     // Malformed beatmap link
                     // Ignore it, but consume the action so it isn't handled again.

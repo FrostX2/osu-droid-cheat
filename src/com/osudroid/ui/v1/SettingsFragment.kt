@@ -529,6 +529,12 @@ class SettingsFragment : SettingsFragment() {
     override fun dismiss() {
         Config.loadConfig(requireActivity())
 
+        OnlineManager.getInstance().apply {
+            // Keep the manager's cached flag aligned with Config.isStayOnline()/forced-offline mode.
+            init()
+            setStayOnline(Config.isStayOnline())
+        }
+
         if (!Multiplayer.isMultiplayer) {
             GlobalManager.getInstance().mainScene.reloadOnlinePanel()
             GlobalManager.getInstance().mainScene.loadTimingPoints(false)
@@ -679,6 +685,15 @@ class SettingsFragment : SettingsFragment() {
 
                 Config.setFrameLimiter(frameLimiter)
                 (requireActivity() as MainActivity).applyFrameLimiterSetting(frameLimiter)
+                true
+            }
+        }
+
+        findPreference<CheckBoxPreference>("vsyncEnabled")!!.apply {
+            setOnPreferenceChangeListener { _, newValue ->
+                val enabled = newValue as Boolean
+                Config.setVsyncEnabled(enabled)
+                (requireActivity() as MainActivity).applyFrameLimiterSetting(Config.getFrameLimiter(), enabled)
                 true
             }
         }

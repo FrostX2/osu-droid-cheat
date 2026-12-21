@@ -12,6 +12,7 @@ import com.osudroid.multiplayer.api.data.parseGameplaySettings
 import com.reco1l.framework.net.JsonArrayRequest
 import com.reco1l.framework.net.JsonObjectRequest
 import org.json.JSONObject
+import ru.nsu.ccfit.zuev.osu.Config
 
 object LobbyAPI {
 
@@ -41,6 +42,10 @@ object LobbyAPI {
      * Get room list.
      */
     fun getRooms(query: String?, uid: Long, sessionId: String): List<Room> {
+
+        if (Config.isForceOfflinePractice()) {
+            throw IllegalStateException("Forced offline practice mode is enabled.")
+        }
 
         if (BuildSettings.MOCK_MULTIPLAYER) {
             return listOf(
@@ -98,6 +103,10 @@ object LobbyAPI {
      * Create room and get the ID.
      */
     fun createRoom(name: String, beatmap: RoomBeatmap?, hostUID: Long, sessionId: String, password: String? = null, maxPlayers: Int = 8): Long {
+
+        if (Config.isForceOfflinePractice()) {
+            throw IllegalStateException("Forced offline practice mode is enabled.")
+        }
 
         if (BuildSettings.MOCK_MULTIPLAYER) {
             return 1

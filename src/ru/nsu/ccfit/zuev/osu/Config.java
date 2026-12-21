@@ -65,6 +65,7 @@ public class Config {
         enableExtension,
         loadAvatar,
         stayOnline,
+        forceOfflinePractice,
         burstEffects,
         hitLighting,
         useParticles,
@@ -104,7 +105,8 @@ public class Config {
         cursorSize,
         shakeIntensity;
 
-    private static FrameLimiterMode frameLimiter = FrameLimiterMode.VSync;
+    private static FrameLimiterMode frameLimiter = FrameLimiterMode.MatchRefreshRate;
+    private static boolean vsyncEnabled = true;
 
     private static Map<String, String> skins;
 
@@ -162,6 +164,7 @@ public class Config {
         dimHitObjects = prefs.getBoolean("dimHitObjects", true);
         forceMaxRefreshRate = prefs.getBoolean("forceMaxRefreshRate", false);
         frameLimiter = FrameLimiterMode.parse(prefs.getString("frameLimiter", null));
+        vsyncEnabled = prefs.getBoolean("vsyncEnabled", true);
 
         measureDisplaySize();
         setPlayfieldSize(prefs.getInt("playfieldSize", 100) / 100f);
@@ -295,6 +298,7 @@ public class Config {
         onlineUsername = prefs.getString("onlineUsername", "");
         onlinePassword = prefs.getString("onlinePassword", "");
         stayOnline = prefs.getBoolean("stayOnline", false);
+        forceOfflinePractice = prefs.getBoolean("forceOfflinePractice", false);
         loadAvatar = prefs.getBoolean("loadAvatar",false);
     }
 
@@ -539,11 +543,21 @@ public class Config {
     }
 
     public static boolean isStayOnline() {
-        return stayOnline && (BuildType.hasOnlineAccess() || BuildSettings.getDEBUG_SKIP_ATTESTATION());
+        return !forceOfflinePractice && stayOnline &&
+                (BuildType.hasOnlineAccess() || BuildSettings.getDEBUG_SKIP_ATTESTATION());
     }
 
     public static void setStayOnline(boolean stayOnline) {
         Config.stayOnline = stayOnline;
+    }
+
+    public static boolean isForceOfflinePractice() {
+        return forceOfflinePractice;
+    }
+
+    public static void setForceOfflinePractice(boolean forceOfflinePractice) {
+        Config.forceOfflinePractice = forceOfflinePractice;
+        setBoolean("forceOfflinePractice", forceOfflinePractice);
     }
 
     public static BeatmapLeaderboardScoringMode getBeatmapLeaderboardScoringMode() {
@@ -827,6 +841,16 @@ public class Config {
 
     public static void setFrameLimiter(FrameLimiterMode frameLimiter) {
         Config.frameLimiter = frameLimiter;
+        setString("frameLimiter", String.valueOf(frameLimiter.value));
+    }
+
+    public static boolean isVsyncEnabled() {
+        return vsyncEnabled;
+    }
+
+    public static void setVsyncEnabled(boolean vsyncEnabled) {
+        Config.vsyncEnabled = vsyncEnabled;
+        setBoolean("vsyncEnabled", vsyncEnabled);
     }
 
     public static boolean isShiftPitchInRateChange() {

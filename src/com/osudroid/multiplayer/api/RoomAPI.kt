@@ -23,6 +23,7 @@ import io.socket.client.Socket
 import io.socket.emitter.Emitter.Listener
 import org.json.JSONArray
 import org.json.JSONObject
+import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager
 import java.util.UUID
 
@@ -507,6 +508,12 @@ object RoomAPI {
                       multiplayerSessionID: String? = null, lastChatId: Int? = null) {
         transport.establishedSocket = null
         lastRoomPassword = roomPassword
+
+        if (Config.isForceOfflinePractice()) {
+            Multiplayer.log("Forced offline practice mode is enabled, blocking room connection.")
+            roomEventListener?.onRoomConnectFail("Forced offline practice mode is enabled.")
+            return
+        }
 
         val oldSocket = socket
         socket = null

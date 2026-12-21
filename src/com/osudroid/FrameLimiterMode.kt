@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.osudroid.resources.R
 
 /**
- * How rendering is paced.
+ * Frame pacing cap. VSync is configured separately.
  */
 enum class FrameLimiterMode(
     /**
@@ -21,50 +21,42 @@ enum class FrameLimiterMode(
     val nameResId: Int
 ) {
     /**
-     * Rendering is paced by the display's vertical sync.
+     * Cap updates to the display refresh rate.
      */
-    VSync(1, R.string.opt_frame_limiter_vsync),
+    MatchRefreshRate(-10, R.string.opt_frame_limiter_match_refresh_rate),
 
     /**
-     * Like [VSync], but each frame starts as late as possible, trading throughput for lower input-to-display latency.
+     * Fixed update caps.
      */
-    VSyncLowLatency(-1, R.string.opt_frame_limiter_vsync_low_latency),
+    Fps60(60, R.string.opt_frame_limiter_60fps),
+    Fps90(90, R.string.opt_frame_limiter_90fps),
+    Fps120(120, R.string.opt_frame_limiter_120fps),
+    Fps144(144, R.string.opt_frame_limiter_144fps),
+    Fps185(185, R.string.opt_frame_limiter_185fps),
+    Fps240(240, R.string.opt_frame_limiter_240fps),
+    Fps360(360, R.string.opt_frame_limiter_360fps),
+    Fps500(500, R.string.opt_frame_limiter_500fps),
+    Fps1000(1000, R.string.opt_frame_limiter_1000fps);
 
     /**
-     * Vertical sync is off and updates are capped at 2x the display's refresh rate.
+     * Target update rate in Hz, or 0 to match the display refresh rate.
      */
-    RefreshRate2x(2, R.string.opt_frame_limiter_refresh_rate_2x),
-
-    /**
-     * Vertical sync is off and updates are capped at 4x the display's refresh rate.
-     */
-    RefreshRate4x(4, R.string.opt_frame_limiter_refresh_rate_4x),
-
-    /**
-     * Vertical sync is off and updates are capped at 8x the display's refresh rate.
-     */
-    RefreshRate8x(8, R.string.opt_frame_limiter_refresh_rate_8x),
-
-    /**
-     * Vertical sync is off and updates are only capped by the update clock's limit.
-     */
-    Unlimited(0, R.string.opt_frame_limiter_unlimited);
-
-    /**
-     * Whether the display's vertical sync paces rendering.
-     */
-    val isVSync get() = this == VSync || this == VSyncLowLatency
-
-    /**
-     * The multiple of the refresh rate that updates are capped at, or 0 if the refresh rate does not cap them.
-     */
-    val refreshRateMultiple get() = if (value > 1) value else 0
+    val targetFps get() = if (this == MatchRefreshRate) 0 else value
 
     companion object {
         /**
-         * Parses a stored value, falling back to [VSync] for anything unknown.
+         * Parses a stored value, falling back to [MatchRefreshRate] for anything unknown.
+         * Legacy values from the old limiter are mapped conservatively.
          */
         @JvmStatic
-        fun parse(value: String?) = entries.find { it.value.toString() == value } ?: VSync
+        fun parse(value: String?): FrameLimiterMode {
+            return when (value) {
+                // Legacy VSync / low-latency / refresh-multiple modes.
+                "1", "-1", "2", "4", "8" -> MatchRefreshRate
+                // Legacy "basically unlimited" mode.
+                "0" -> Fps1000
+                else -> entries.find { it.value.toString() == value } ?: MatchRefreshRate
+            }
+        }
     }
 }
