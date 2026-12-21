@@ -160,7 +160,7 @@
     <string name="opt_vsync_title">VSync</string>
     <string name="opt_vsync_summary">Sync rendering to the display. Turn off to reduce input latency at the cost of battery and heat.</string>
     <string name="opt_frame_limiter_title">Frame limit</string>
-    <string name="opt_frame_limiter_summary">Maximum update rate. "Match refresh rate" follows your display's current refresh rate.</string>
+    <string name="opt_frame_limiter_summary">Maximum update rate. Match refresh rate follows your display refresh rate.</string>
     <string name="opt_frame_limiter_match_refresh_rate">Match refresh rate</string>
     <string name="opt_frame_limiter_60fps">60 FPS</string>
     <string name="opt_frame_limiter_90fps">90 FPS</string>
