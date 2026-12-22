@@ -11,15 +11,32 @@ import kotlin.math.hypot
 import kotlin.math.max
 
 /**
- * Implements the Arc client cheat list on top of the existing mod and gameplay systems.
+ * Implements the Arc client cheat list on top of the existing gameplay systems.
  */
 object ArcCheats {
 
     /**
-     * Applies the configured cheat mods to the effective gameplay mod set.
+     * Builds the mod set used internally for gameplay while leaving the user's selected mods untouched.
+     */
+    @JvmStatic
+    fun createEffectiveMods(userMods: ModHashMap): ModHashMap {
+        val effectiveMods = userMods.deepCopy()
+        if (Config.isArcLicenseValid()) {
+            applyMods(effectiveMods)
+        }
+        return effectiveMods
+    }
+
+    /**
+     * Applies the configured cheats to an internal effective mod set. This must only be called on a copy,
+     * never on the user's selected mods.
      */
     @JvmStatic
     fun applyMods(mods: ModHashMap) {
+        if (!Config.isArcLicenseValid()) {
+            return
+        }
+
         if (Config.isCheatHdRemover()) {
             mods.remove(ModHidden::class)
         }
@@ -32,28 +49,27 @@ object ArcCheats {
             mods.put(ModRelax())
         }
 
-        val timewarp = Config.getCheatTimewarp()
-        if (timewarp > 0f && abs(timewarp - 1f) > 0.001f) {
-            // Timewarp overrides the selected speed mods with a single deterministic rate.
-            mods.remove(ModDoubleTime::class)
-            mods.remove(ModHalfTime::class)
-            mods.remove(ModNightCore::class)
-            mods.remove(ModOldNightCore::class)
-            mods.remove(ModCustomSpeed::class)
-            mods.put(ModCustomSpeed(timewarp))
+        if (Config.isCheatTimewarpEnabled()) {
+            // Timewarp overrides the track rate without changing the user's selected rate mods.
+            mods.values().removeIf { it is IModApplicableToTrackRate }
+
+            val timewarp = Config.getCheatTimewarp()
+            if (timewarp > 0f && abs(timewarp - 1f) > 0.0001f) {
+                mods.put(ModArcTimewarp(timewarp))
+            }
         }
 
-        val forcedAr = Config.getCheatArChanger()
-        val forcedCs = Config.getCheatCsChanger()
-        if (forcedAr >= 0f || forcedCs >= 0f) {
+        val arEnabled = Config.isCheatArChangerEnabled()
+        val csEnabled = Config.isCheatCsChangerEnabled()
+        if (arEnabled || csEnabled) {
             val adjustment = mods.ofType<ModDifficultyAdjust>() ?: ModDifficultyAdjust()
 
-            if (forcedAr >= 0f) {
-                adjustment.ar = forcedAr
+            if (arEnabled) {
+                adjustment.ar = Config.getCheatArChanger()
             }
 
-            if (forcedCs >= 0f) {
-                adjustment.cs = forcedCs
+            if (csEnabled) {
+                adjustment.cs = Config.getCheatCsChanger()
             }
 
             mods.put(adjustment)
@@ -65,15 +81,15 @@ object ArcCheats {
      */
     @JvmStatic
     fun applyAimAssist(event: CursorEvent, target: GameObject?, hitRadius: Float) {
-        if (target == null || target is GameplaySpinner) {
+        if (!Config.isArcLicenseValid() || target == null || target is GameplaySpinner) {
             return
         }
 
         val mode = Config.getCheatAimAssist()
         val modeStrength = aimAssistStrength(mode)
-        val correctionEnabled = Config.isCheatAimCorrection()
+        val correctionStrength = Config.getCheatAimCorrectionStrength()
 
-        if (modeStrength <= 0f && !correctionEnabled) {
+        if (modeStrength <= 0f && correctionStrength <= 0f) {
             return
         }
 
@@ -88,8 +104,11 @@ object ArcCheats {
 
         val radius = max(hitRadius, 1f)
 
-        if (correctionEnabled && distance <= radius * AIM_CORRECTION_RADIUS_MULTIPLIER) {
-            event.setScreenPosition(targetPosition.x, targetPosition.y)
+        if (correctionStrength > 0f && distance <= radius * AIM_CORRECTION_RADIUS_MULTIPLIER) {
+            event.setScreenPosition(
+                event.position.x + deltaX * correctionStrength.coerceIn(0f, 1f),
+                event.position.y + deltaY * correctionStrength.coerceIn(0f, 1f)
+            )
             return
         }
 
@@ -134,4 +153,19 @@ object ArcCheats {
     }
 
     private const val AIM_CORRECTION_RADIUS_MULTIPLIER = 1.15f
+}
+
+/**
+ * Internal rate override used for the Timewarp cheat. It is only placed in the effective mod set and is never
+ * shown as a selected mod or written to scores and replays.
+ */
+private class ModArcTimewarp(private val multiplier: Float) : Mod(), IModApplicableToTrackRate {
+    override val name = "Timewarp"
+    override val acronym = "TW"
+    override val description = "Internal timewarp rate override."
+    override val type = ModType.Conversion
+    override val isRanked = true
+    override val isUserPlayable = false
+
+    override fun applyToRate(time: Double, rate: Float): Float = multiplier
 }

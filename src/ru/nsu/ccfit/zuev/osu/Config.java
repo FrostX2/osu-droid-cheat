@@ -109,13 +109,18 @@ public class Config {
     private static boolean vsyncEnabled = true;
 
     private static String cheatAimAssist = "off";
-    private static boolean cheatAimCorrection = false;
+    private static float cheatAimCorrectionStrength = 0f;
     private static boolean cheatRelaxHack = false;
     private static boolean cheatHdRemover = false;
     private static boolean cheatFlRemover = false;
+    private static boolean cheatTimewarpEnabled = false;
     private static float cheatTimewarp = 1f;
-    private static float cheatArChanger = -1f;
-    private static float cheatCsChanger = -1f;
+    private static boolean cheatArChangerEnabled = false;
+    private static float cheatArChanger = 5f;
+    private static boolean cheatCsChangerEnabled = false;
+    private static float cheatCsChanger = 4f;
+    private static boolean cheatFloatingMenu = false;
+    private static boolean arcLicenseValid = false;
 
     private static Map<String, String> skins;
 
@@ -143,7 +148,11 @@ public class Config {
         Map.entry("playfieldVerticalPosition", new int[] { 0, 100 }),
         Map.entry("back_button_press_time", new int[] { 0, 300 }),
         Map.entry("seekBarVibrateIntensity", new int[] { 1, 255 }),
-        Map.entry("room_max_players", new int[] { 2, 16 })
+        Map.entry("room_max_players", new int[] { 2, 16 }),
+        Map.entry("cheatAimCorrectionStrength", new int[] { 0, 100 }),
+        Map.entry("cheatTimewarpValue", new int[] { 50, 300 }),
+        Map.entry("cheatArChangerValue", new int[] { 0, 1100 }),
+        Map.entry("cheatCsChangerValue", new int[] { 0, 1100 })
     );
 
     /**
@@ -175,14 +184,7 @@ public class Config {
         frameLimiter = FrameLimiterMode.parse(prefs.getString("frameLimiter", null));
         vsyncEnabled = prefs.getBoolean("vsyncEnabled", true);
 
-        cheatAimAssist = prefs.getString("cheatAimAssist", "off");
-        cheatAimCorrection = prefs.getBoolean("cheatAimCorrection", false);
-        cheatRelaxHack = prefs.getBoolean("cheatRelaxHack", false);
-        cheatHdRemover = prefs.getBoolean("cheatHdRemover", false);
-        cheatFlRemover = prefs.getBoolean("cheatFlRemover", false);
-        cheatTimewarp = parseFloatPreference(prefs.getString("cheatTimewarp", "1.0"), 1f);
-        cheatArChanger = parseOptionalFloatPreference(prefs.getString("cheatArChanger", "off"));
-        cheatCsChanger = parseOptionalFloatPreference(prefs.getString("cheatCsChanger", "off"));
+        loadCheatConfig(prefs);
 
         measureDisplaySize();
         setPlayfieldSize(prefs.getInt("playfieldSize", 100) / 100f);
@@ -871,36 +873,91 @@ public class Config {
         setBoolean("vsyncEnabled", vsyncEnabled);
     }
 
+    /**
+     * Reloads only the Arc cheat fields from preferences. Used by the floating cheat menu so that changes
+     * apply immediately without re-running the full configuration load.
+     */
+    public static void reloadCheatConfig(final Context context) {
+        loadCheatConfig(PreferenceManager.getDefaultSharedPreferences(context));
+    }
+
+    private static void loadCheatConfig(final SharedPreferences prefs) {
+        cheatAimAssist = prefs.getString("cheatAimAssist", "off");
+        cheatAimCorrectionStrength = clamp(prefs.getInt("cheatAimCorrectionStrength", 0) / 100f, 0f, 1f);
+        cheatRelaxHack = prefs.getBoolean("cheatRelaxHack", false);
+        cheatHdRemover = prefs.getBoolean("cheatHdRemover", false);
+        cheatFlRemover = prefs.getBoolean("cheatFlRemover", false);
+        cheatTimewarpEnabled = prefs.getBoolean("cheatTimewarpEnabled", false);
+        cheatTimewarp = clamp(prefs.getInt("cheatTimewarpValue", 100) / 100f, 0.5f, 3f);
+        cheatArChangerEnabled = prefs.getBoolean("cheatArChangerEnabled", false);
+        cheatArChanger = clamp(prefs.getInt("cheatArChangerValue", 500) / 100f, 0f, 11f);
+        cheatCsChangerEnabled = prefs.getBoolean("cheatCsChangerEnabled", false);
+        cheatCsChanger = clamp(prefs.getInt("cheatCsChangerValue", 400) / 100f, 0f, 11f);
+        cheatFloatingMenu = prefs.getBoolean("cheatFloatingMenu", false);
+    }
+
+    public static void setArcLicenseValid(boolean valid) {
+        arcLicenseValid = valid;
+    }
+
+    public static boolean isArcLicenseValid() {
+        return arcLicenseValid;
+    }
+
     public static String getCheatAimAssist() {
-        return cheatAimAssist;
+        return arcLicenseValid ? cheatAimAssist : "off";
+    }
+
+    public static float getCheatAimCorrectionStrength() {
+        return arcLicenseValid ? cheatAimCorrectionStrength : 0f;
     }
 
     public static boolean isCheatAimCorrection() {
-        return cheatAimCorrection;
+        return arcLicenseValid && cheatAimCorrectionStrength > 0f;
     }
 
     public static boolean isCheatRelaxHack() {
-        return cheatRelaxHack;
+        return arcLicenseValid && cheatRelaxHack;
     }
 
     public static boolean isCheatHdRemover() {
-        return cheatHdRemover;
+        return arcLicenseValid && cheatHdRemover;
     }
 
     public static boolean isCheatFlRemover() {
-        return cheatFlRemover;
+        return arcLicenseValid && cheatFlRemover;
+    }
+
+    public static boolean isCheatTimewarpEnabled() {
+        return arcLicenseValid && cheatTimewarpEnabled;
     }
 
     public static float getCheatTimewarp() {
         return cheatTimewarp;
     }
 
+    public static boolean isCheatArChangerEnabled() {
+        return arcLicenseValid && cheatArChangerEnabled;
+    }
+
     public static float getCheatArChanger() {
         return cheatArChanger;
     }
 
+    public static boolean isCheatCsChangerEnabled() {
+        return arcLicenseValid && cheatCsChangerEnabled;
+    }
+
     public static float getCheatCsChanger() {
         return cheatCsChanger;
+    }
+
+    public static boolean isCheatFloatingMenu() {
+        return arcLicenseValid && cheatFloatingMenu;
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private static float parseFloatPreference(String value, float fallback) {
@@ -913,14 +970,6 @@ public class Config {
         } catch (NumberFormatException e) {
             return fallback;
         }
-    }
-
-    private static float parseOptionalFloatPreference(String value) {
-        if (value == null || "off".equals(value)) {
-            return -1f;
-        }
-
-        return parseFloatPreference(value, -1f);
     }
 
     public static boolean isShiftPitchInRateChange() {

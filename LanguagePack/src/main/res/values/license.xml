@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arc license -->
+    <string name="opt_category_license">Arc License</string>
+    <string name="opt_license_status_title">License status</string>
+    <string name="opt_license_status_valid">Key valid — cheats and floating menu unlocked.</string>
+    <string name="opt_license_status_missing">No key detected — cheat menu disabled. You can still play normally.</string>
+    <string name="opt_license_get_key_title">Generate 30-day key</string>
+    <string name="opt_license_get_key_summary">Generate and store a new 30-day key in this client, then send the key and permanent device ID to the configured webhook.</string>
+
+    <string name="arc_license_title">Arc License</string>
+    <string name="arc_license_device_label">Permanent device ID (sent with your key to the webhook)</string>
+    <string name="arc_license_key_label">License key</string>
+    <string name="arc_license_key_hint">Tap Generate 30-day key to create a key for this client</string>
+    <string name="arc_license_key_status_missing">No key detected — cheat menu disabled.</string>
+    <string name="arc_license_key_status_valid">Key valid</string>
+    <string name="arc_license_validate">Check key</string>
+    <string name="arc_license_get_key">Generate 30-day key</string>
+    <string name="arc_license_continue">Play normally</string>
+    <string name="arc_license_request_sent">30-day key saved in this client; key and device ID webhook delivery was queued.</string>
+    <string name="arc_license_invalid_key">Invalid license key.</string>
+    <string name="arc_license_key_valid_toast">Key valid</string>
+    <string name="arc_license_no_key_toast">No key detected — cheat menu disabled. You can still play normally.</string>
+
+    <!-- Floating cheat menu -->
+    <string name="opt_cheat_floating_menu_title">Floating Cheat Menu</string>
+    <string name="opt_cheat_floating_menu_summary">Show a draggable Arc cheat panel while playing. Requires overlay permission and a valid key.</string>
+    <string name="opt_cheat_overlay_permission_needed">Grant overlay permission, then enable the Floating Cheat Menu again.</string>
+    <string name="arc_floating_title">Arc Cheats</string>
+    <string name="arc_floating_key_valid">Key valid</string>
+    <string name="arc_floating_close">Close</string>
+    <string name="arc_floating_aim_assist">Maple Aim Assist</string>
+    <string name="arc_floating_aim_correction">Aim Correction</string>
+    <string name="arc_floating_relax">Relax Hack</string>
+    <string name="arc_floating_timewarp">Timewarp</string>
+    <string name="arc_floating_timewarp_speed">Timewarp Speed</string>
+    <string name="arc_floating_ar">AR Changer</string>
+    <string name="arc_floating_ar_value">AR Override</string>
+    <string name="arc_floating_cs">CS Changer</string>
+    <string name="arc_floating_cs_value">CS Override</string>
+    <string name="arc_floating_hd">HD Remover</string>
+    <string name="arc_floating_fl">FL Remover</string>
+</resources>

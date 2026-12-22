@@ -218,6 +218,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
     public HitWindow hitWindow;
     private ModHashMap lastMods;
+    private ModHashMap lastEffectiveMods;
     private ModHashMap lastUserMods;
     private float hitObjectRadius;
 
@@ -678,10 +679,15 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         // Ensure that only relevant mods are applied.
         mods.values().removeIf(m -> !m.isRelevant());
 
-        boolean differentPlayableBeatmap = shouldParseBeatmap || lastMods == null || !lastMods.equals(mods);
+        // Cheats are applied only to an internal copy so the player's selected mods, scores and replays stay intact.
+        ModHashMap effectiveMods = !isHUDEditorMode && rFile == null
+                ? ArcCheats.createEffectiveMods(mods)
+                : mods.deepCopy();
+
+        boolean differentPlayableBeatmap = shouldParseBeatmap || lastEffectiveMods == null || !lastEffectiveMods.equals(effectiveMods);
 
         var playableBeatmap = differentPlayableBeatmap
-            ? parsedBeatmap.createDroidPlayableBeatmap(mods.values())
+            ? parsedBeatmap.createDroidPlayableBeatmap(effectiveMods.values())
             : this.playableBeatmap;
 
         this.playableBeatmap = playableBeatmap;
@@ -717,7 +723,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     performanceCalculationParameters = new StandardPerformanceCalculationParameters();
 
                     if (standardTimedDifficultyAttributes == null || differentPlayableBeatmap) {
-                        final var modValues = mods.values();
+                        final var modValues = effectiveMods.values();
 
                         ppCalculationJob = Execution.async(ppScope -> {
                             standardTimedDifficultyAttributes = BeatmapDifficultyCalculator.calculateStandardTimedDifficulty(
@@ -742,7 +748,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         rateAdjustingMods.clear();
 
-        for (var mod : mods.values()) {
+        for (var mod : effectiveMods.values()) {
             if (mod instanceof IModApplicableToTrackRate rateMod) {
                 rateAdjustingMods.add(rateMod);
             }
@@ -782,7 +788,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         GameHelper.setOverallDifficulty(playableBeatmap.getDifficulty().od);
         GameHelper.setHealthDrain(playableBeatmap.getDifficulty().hp);
-        GameHelper.setSpeedMultiplier(ModUtils.calculateRate(mods.values(), Double.NEGATIVE_INFINITY));
+        GameHelper.setSpeedMultiplier(ModUtils.calculateRate(effectiveMods.values(), Double.NEGATIVE_INFINITY));
 
         GameHelper.setOriginalTimePreempt((float) BeatmapDifficulty.difficultyRange(
             playableBeatmap.getDifficulty().getAR(), HitObject.PREEMPT_MAX, HitObject.PREEMPT_MID, HitObject.PREEMPT_MIN
@@ -794,7 +800,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         GlobalManager.getInstance().getSongService().preLoad(audioFilePath, GameHelper.getSpeedMultiplier(),
             GameHelper.getSpeedMultiplier() != 1f &&
-                (Config.isShiftPitchInRateChange() || mods.contains(ModNightCore.class) || mods.contains(ModOldNightCore.class)));
+                (Config.isShiftPitchInRateChange() || effectiveMods.contains(ModNightCore.class) || effectiveMods.contains(ModOldNightCore.class)));
 
         gameplayClock.setRate(GameHelper.getSpeedMultiplier());
 
@@ -988,6 +994,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         }
 
         lastMods = mods;
+        lastEffectiveMods = effectiveMods;
         lastBeatmapInfo = beatmapInfo;
 
         // Resetting variables before starting the game.
@@ -1056,17 +1063,14 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             modsToUse = new ModHashMap();
             modsToUse.put(ModAutoplay.class);
         } else if (mods != null) {
-            lastUserMods = mods.deepCopy();
-            modsToUse = lastUserMods.deepCopy();
+            if (rfile == null) {
+                lastUserMods = mods.deepCopy();
+            }
+            modsToUse = mods.deepCopy();
         } else {
             modsToUse = lastUserMods != null
                     ? lastUserMods.deepCopy()
                     : (lastMods != null ? lastMods.deepCopy() : new ModHashMap());
-        }
-
-        // Cheats are applied to the effective mods only for live gameplay, not for replay playback.
-        if (!isHUDEditor && rfile == null) {
-            ArcCheats.applyMods(modsToUse);
         }
 
         GameLoaderScene scene = new GameLoaderScene(this, beatmapToUse, modsToUse, isRestart);
@@ -1169,10 +1173,10 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         stat.setMod(lastMods);
         stat.migrateLegacyMods(parsedBeatmap.getDifficulty());
         stat.calculateModScoreMultiplier(parsedBeatmap.getDifficulty());
-        stat.canFail = !stat.getMod().contains(ModNoFail.class)
-                && !stat.getMod().contains(ModRelax.class)
-                && !stat.getMod().contains(ModAutopilot.class)
-                && !stat.getMod().contains(ModAutoplay.class);
+        stat.canFail = !lastEffectiveMods.contains(ModNoFail.class)
+                && !lastEffectiveMods.contains(ModRelax.class)
+                && !lastEffectiveMods.contains(ModAutopilot.class)
+                && !lastEffectiveMods.contains(ModAutoplay.class);
 
         float difficultyScoreMultiplier = 1 + Math.min(parsedBeatmap.getDifficulty().od, 10) / 10f +
                 Math.min(parsedBeatmap.getDifficulty().hp, 10) / 10f;
@@ -1184,24 +1188,24 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         stat.setBeatmapNoteCount(objects.length);
         stat.setBeatmapMaxCombo(parsedBeatmap.getMaxCombo());
 
-        GameHelper.setHardRock(lastMods.ofType(ModHardRock.class));
-        GameHelper.setDoubleTime(lastMods.ofType(ModDoubleTime.class));
-        GameHelper.setNightCore(lastMods.contains(ModNightCore.class) ? lastMods.ofType(ModNightCore.class) : lastMods.ofType(ModOldNightCore.class));
-        GameHelper.setHalfTime(lastMods.ofType(ModHalfTime.class));
-        GameHelper.setHidden(lastMods.ofType(ModHidden.class));
-        GameHelper.setTraceable(lastMods.ofType(ModTraceable.class));
-        GameHelper.setFlashlight(lastMods.ofType(ModFlashlight.class));
-        GameHelper.setRelax(lastMods.ofType(ModRelax.class));
-        GameHelper.setAutopilot(lastMods.ofType(ModAutopilot.class));
-        GameHelper.setAutoplay(lastMods.ofType(ModAutoplay.class));
-        GameHelper.setSuddenDeath(lastMods.ofType(ModSuddenDeath.class));
-        GameHelper.setPerfect(lastMods.ofType(ModPerfect.class));
-        GameHelper.setSynesthesia(lastMods.ofType(ModSynesthesia.class));
-        GameHelper.setScoreV2(lastMods.ofType(ModScoreV2.class));
-        GameHelper.setEasy(lastMods.ofType(ModEasy.class));
-        GameHelper.setMuted(lastMods.ofType(ModMuted.class));
-        GameHelper.setFreezeFrame(lastMods.ofType(ModFreezeFrame.class));
-        GameHelper.setApproachDifferent(lastMods.ofType(ModApproachDifferent.class));
+        GameHelper.setHardRock(lastEffectiveMods.ofType(ModHardRock.class));
+        GameHelper.setDoubleTime(lastEffectiveMods.ofType(ModDoubleTime.class));
+        GameHelper.setNightCore(lastEffectiveMods.contains(ModNightCore.class) ? lastEffectiveMods.ofType(ModNightCore.class) : lastEffectiveMods.ofType(ModOldNightCore.class));
+        GameHelper.setHalfTime(lastEffectiveMods.ofType(ModHalfTime.class));
+        GameHelper.setHidden(lastEffectiveMods.ofType(ModHidden.class));
+        GameHelper.setTraceable(lastEffectiveMods.ofType(ModTraceable.class));
+        GameHelper.setFlashlight(lastEffectiveMods.ofType(ModFlashlight.class));
+        GameHelper.setRelax(lastEffectiveMods.ofType(ModRelax.class));
+        GameHelper.setAutopilot(lastEffectiveMods.ofType(ModAutopilot.class));
+        GameHelper.setAutoplay(lastEffectiveMods.ofType(ModAutoplay.class));
+        GameHelper.setSuddenDeath(lastEffectiveMods.ofType(ModSuddenDeath.class));
+        GameHelper.setPerfect(lastEffectiveMods.ofType(ModPerfect.class));
+        GameHelper.setSynesthesia(lastEffectiveMods.ofType(ModSynesthesia.class));
+        GameHelper.setScoreV2(lastEffectiveMods.ofType(ModScoreV2.class));
+        GameHelper.setEasy(lastEffectiveMods.ofType(ModEasy.class));
+        GameHelper.setMuted(lastEffectiveMods.ofType(ModMuted.class));
+        GameHelper.setFreezeFrame(lastEffectiveMods.ofType(ModFreezeFrame.class));
+        GameHelper.setApproachDifferent(lastEffectiveMods.ofType(ModApproachDifferent.class));
 
         int cursorCount = replaying && replay != null ? replay.cursorMoves.size() : CursorCount;
 
@@ -2271,6 +2275,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         playableBeatmap = null;
         cursorSprites = null;
         lastMods = null;
+        lastEffectiveMods = null;
         performanceAttributes = null;
         performanceCalculationParameters = null;
         droidTimedDifficultyAttributes = null;

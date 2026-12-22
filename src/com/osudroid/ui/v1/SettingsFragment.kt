@@ -5,8 +5,10 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
@@ -30,6 +32,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
@@ -38,10 +41,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.acivev.VibratorManager
 import com.edlplan.framework.easing.Easing
+import com.edlplan.ui.fragment.BaseFragment
 import com.edlplan.ui.fragment.LoadingFragment
 import com.edlplan.ui.fragment.SettingsFragment
 import com.google.android.material.snackbar.Snackbar
 import com.osudroid.FrameLimiterMode
+import com.osudroid.license.LicenseManager
 import com.osudroid.UpdateManager
 import com.osudroid.data.DatabaseManager
 import com.osudroid.multiplayer.api.LobbyAPI
@@ -54,6 +59,7 @@ import com.osudroid.utils.async
 import com.osudroid.utils.mainThread
 import com.reco1l.framework.asTimeInterpolator
 import com.osudroid.multiplayer.Multiplayer
+import com.osudroid.ui.ArcLicenseDialog
 import com.osudroid.ui.v2.CalibrationScene
 import com.reco1l.osu.ui.InputPreference
 import com.reco1l.osu.ui.Option
@@ -546,7 +552,62 @@ class SettingsFragment : SettingsFragment() {
     }
 
 
+    private fun refreshArcLicensePreferences() {
+        val context = context ?: return
+        val licensed = LicenseManager.isLicensed(context)
+
+        findPreference<Preference>("arcLicenseStatus")?.let {
+            it.summary = context.getString(
+                if (licensed) string.opt_license_status_valid else string.opt_license_status_missing
+            )
+        }
+
+        findPreference<PreferenceCategory>("cheatOptions")?.let { category ->
+            for (index in 0 until category.preferenceCount) {
+                category.getPreference(index).isEnabled = licensed
+            }
+        }
+    }
+
     private fun handleGeneralSectionPreferences() {
+        findPreference<Preference>("arcLicenseStatus")!!.setOnPreferenceClickListener {
+            ArcLicenseDialog().apply {
+                onLicenseChanged = { refreshArcLicensePreferences() }
+                onDismissListener = BaseFragment.OnDismissListener { refreshArcLicensePreferences() }
+            }.show()
+            true
+        }
+
+        findPreference<Preference>("arcGetKey")!!.setOnPreferenceClickListener {
+            ArcLicenseDialog().apply {
+                onLicenseChanged = { refreshArcLicensePreferences() }
+                onDismissListener = BaseFragment.OnDismissListener { refreshArcLicensePreferences() }
+            }.show()
+            true
+        }
+
+        findPreference<CheckBoxPreference>("cheatFloatingMenu")!!.apply {
+            setOnPreferenceChangeListener { _, newValue ->
+                if (!LicenseManager.isLicensed(requireContext())) {
+                    ToastLogger.showText(string.opt_license_no_key_toast, true)
+                    false
+                } else if (newValue == true && !Settings.canDrawOverlays(requireContext())) {
+                    ToastLogger.showText(string.opt_cheat_overlay_permission_needed, true)
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + requireContext().packageName)
+                        )
+                    )
+                    false
+                } else {
+                    true
+                }
+            }
+        }
+
+        refreshArcLicensePreferences()
+
         findPreference<Preference>("update")!!.setOnPreferenceClickListener {
             UpdateManager.checkNewUpdates(false)
             true

@@ -274,7 +274,7 @@ public class GameplaySpinner extends GameObject {
             return;
         }
 
-        boolean autoSpin = autoPlay || (Config.isCheatRelaxHack() && replayObjectData == null);
+        boolean autoSpin = autoPlay || (GameHelper.isRelax() && replayObjectData == null);
 
         if (!startHit) {
             listener.onSpinnerStart(id);

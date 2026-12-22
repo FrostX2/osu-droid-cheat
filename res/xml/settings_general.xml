@@ -32,6 +32,24 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="arcLicenseCategory"
+        android:title="@string/opt_category_license">
+
+        <Preference
+            android:key="arcLicenseStatus"
+            android:summary="@string/opt_license_status_missing"
+            android:title="@string/opt_license_status_title"
+            app:layout="@layout/settings_preference" />
+
+        <Preference
+            android:key="arcGetKey"
+            android:summary="@string/opt_license_get_key_summary"
+            android:title="@string/opt_license_get_key_title"
+            app:layout="@layout/settings_preference_bottom" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="cheatOptions"
         android:title="@string/opt_category_cheats">
 
@@ -43,12 +61,15 @@
             android:summary="@string/opt_cheat_aim_assist_summary"
             android:title="@string/opt_cheat_aim_assist_title" />
 
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="cheatAimCorrection"
+        <com.osudroid.ui.ArcCheatSeekBarPreference
+            android:defaultValue="0"
+            android:key="cheatAimCorrectionStrength"
+            android:max="100"
             android:summary="@string/opt_cheat_aim_correction_summary"
             android:title="@string/opt_cheat_aim_correction_title"
-            app:layout="@layout/settings_preference_checkbox" />
+            app:layout="@layout/settings_preference_seekbar"
+            app:min="0"
+            app:showSeekBarValue="true" />
 
         <CheckBoxPreference
             android:defaultValue="false"
@@ -57,29 +78,53 @@
             android:title="@string/opt_cheat_relax_hack_title"
             app:layout="@layout/settings_preference_checkbox" />
 
-        <com.reco1l.osu.ui.SelectPreference
-            android:defaultValue="1.0"
-            android:entries="@array/cheat_timewarp_names"
-            android:entryValues="@array/cheat_timewarp_values"
-            android:key="cheatTimewarp"
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatTimewarpEnabled"
             android:summary="@string/opt_cheat_timewarp_summary"
-            android:title="@string/opt_cheat_timewarp_title" />
+            android:title="@string/opt_cheat_timewarp_toggle_title"
+            app:layout="@layout/settings_preference_checkbox" />
 
-        <com.reco1l.osu.ui.SelectPreference
-            android:defaultValue="off"
-            android:entries="@array/cheat_ar_names"
-            android:entryValues="@array/cheat_ar_values"
-            android:key="cheatArChanger"
+        <com.osudroid.ui.ArcCheatSeekBarPreference
+            android:defaultValue="100"
+            android:key="cheatTimewarpValue"
+            android:max="300"
+            android:title="@string/opt_cheat_timewarp_value_title"
+            app:layout="@layout/settings_preference_seekbar"
+            app:min="50"
+            app:showSeekBarValue="true" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatArChangerEnabled"
             android:summary="@string/opt_cheat_ar_summary"
-            android:title="@string/opt_cheat_ar_title" />
+            android:title="@string/opt_cheat_ar_toggle_title"
+            app:layout="@layout/settings_preference_checkbox" />
 
-        <com.reco1l.osu.ui.SelectPreference
-            android:defaultValue="off"
-            android:entries="@array/cheat_cs_names"
-            android:entryValues="@array/cheat_cs_values"
-            android:key="cheatCsChanger"
+        <com.osudroid.ui.ArcCheatSeekBarPreference
+            android:defaultValue="500"
+            android:key="cheatArChangerValue"
+            android:max="1100"
+            android:title="@string/opt_cheat_ar_value_title"
+            app:layout="@layout/settings_preference_seekbar"
+            app:min="0"
+            app:showSeekBarValue="true" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatCsChangerEnabled"
             android:summary="@string/opt_cheat_cs_summary"
-            android:title="@string/opt_cheat_cs_title" />
+            android:title="@string/opt_cheat_cs_toggle_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <com.osudroid.ui.ArcCheatSeekBarPreference
+            android:defaultValue="400"
+            android:key="cheatCsChangerValue"
+            android:max="1100"
+            android:title="@string/opt_cheat_cs_value_title"
+            app:layout="@layout/settings_preference_seekbar"
+            app:min="0"
+            app:showSeekBarValue="true" />
 
         <CheckBoxPreference
             android:defaultValue="false"
@@ -93,6 +138,13 @@
             android:key="cheatFlRemover"
             android:summary="@string/opt_cheat_fl_remover_summary"
             android:title="@string/opt_cheat_fl_remover_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatFloatingMenu"
+            android:summary="@string/opt_cheat_floating_menu_summary"
+            android:title="@string/opt_cheat_floating_menu_title"
             app:layout="@layout/settings_preference_checkbox_bottom" />
 
     </PreferenceCategory>

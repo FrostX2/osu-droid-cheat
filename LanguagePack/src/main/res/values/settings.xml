@@ -59,113 +59,28 @@
     </string-array>
 
     <string name="opt_cheat_aim_correction_title">Aim Correction</string>
-    <string name="opt_cheat_aim_correction_summary">Snaps your input to the hit object center when you are close enough to hit it.</string>
+    <string name="opt_cheat_aim_correction_summary">Pulls your input toward the hit object center when close. 0% disables it.</string>
 
     <string name="opt_cheat_relax_hack_title">Relax Hack</string>
-    <string name="opt_cheat_relax_hack_summary">Automatically taps hit objects while you aim, including sliders and spinners.</string>
+    <string name="opt_cheat_relax_hack_summary">Overrides tapping with Relax while keeping your current mods.</string>
 
-    <string name="opt_cheat_timewarp_title">Timewarp</string>
-    <string name="opt_cheat_timewarp_summary">Changes gameplay speed.</string>
-    <string-array name="cheat_timewarp_names">
-        <item>0.5x</item>
-        <item>0.75x</item>
-        <item>Normal (1.0x)</item>
-        <item>1.25x</item>
-        <item>1.5x</item>
-        <item>2.0x</item>
-    </string-array>
-    <string-array name="cheat_timewarp_values">
-        <item>0.5</item>
-        <item>0.75</item>
-        <item>1.0</item>
-        <item>1.25</item>
-        <item>1.5</item>
-        <item>2.0</item>
-    </string-array>
+    <string name="opt_cheat_timewarp_toggle_title">Enable Timewarp</string>
+    <string name="opt_cheat_timewarp_value_title">Timewarp Speed</string>
+    <string name="opt_cheat_timewarp_summary">Overrides playback speed between 0.50x and 3.00x without changing your mods.</string>
 
-    <string name="opt_cheat_ar_title">AR Changer</string>
-    <string name="opt_cheat_ar_summary">Overrides the beatmap approach rate.</string>
-    <string-array name="cheat_ar_names">
-        <item>Off</item>
-        <item>AR 0</item>
-        <item>AR 1</item>
-        <item>AR 2</item>
-        <item>AR 3</item>
-        <item>AR 4</item>
-        <item>AR 5</item>
-        <item>AR 6</item>
-        <item>AR 7</item>
-        <item>AR 8</item>
-        <item>AR 8.5</item>
-        <item>AR 9</item>
-        <item>AR 9.5</item>
-        <item>AR 10</item>
-        <item>AR 10.5</item>
-        <item>AR 11</item>
-    </string-array>
-    <string-array name="cheat_ar_values">
-        <item>off</item>
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
-        <item>4</item>
-        <item>5</item>
-        <item>6</item>
-        <item>7</item>
-        <item>8</item>
-        <item>8.5</item>
-        <item>9</item>
-        <item>9.5</item>
-        <item>10</item>
-        <item>10.5</item>
-        <item>11</item>
-    </string-array>
+    <string name="opt_cheat_ar_toggle_title">Enable AR Changer</string>
+    <string name="opt_cheat_ar_value_title">AR Override</string>
+    <string name="opt_cheat_ar_summary">Overrides the beatmap approach rate without changing your mods.</string>
 
-    <string name="opt_cheat_cs_title">CS Changer</string>
-    <string name="opt_cheat_cs_summary">Overrides the beatmap circle size.</string>
-    <string-array name="cheat_cs_names">
-        <item>Off</item>
-        <item>CS 1</item>
-        <item>CS 2</item>
-        <item>CS 3</item>
-        <item>CS 3.5</item>
-        <item>CS 4</item>
-        <item>CS 4.5</item>
-        <item>CS 5</item>
-        <item>CS 5.5</item>
-        <item>CS 6</item>
-        <item>CS 6.5</item>
-        <item>CS 7</item>
-        <item>CS 7.5</item>
-        <item>CS 8</item>
-        <item>CS 9</item>
-        <item>CS 10</item>
-    </string-array>
-    <string-array name="cheat_cs_values">
-        <item>off</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
-        <item>3.5</item>
-        <item>4</item>
-        <item>4.5</item>
-        <item>5</item>
-        <item>5.5</item>
-        <item>6</item>
-        <item>6.5</item>
-        <item>7</item>
-        <item>7.5</item>
-        <item>8</item>
-        <item>9</item>
-        <item>10</item>
-    </string-array>
+    <string name="opt_cheat_cs_toggle_title">Enable CS Changer</string>
+    <string name="opt_cheat_cs_value_title">CS Override</string>
+    <string name="opt_cheat_cs_summary">Overrides the beatmap circle size without changing your mods.</string>
 
     <string name="opt_cheat_hd_remover_title">HD Remover</string>
-    <string name="opt_cheat_hd_remover_summary">Removes the Hidden mod from gameplay.</string>
+    <string name="opt_cheat_hd_remover_summary">Removes the Hidden effect without changing your mods.</string>
 
     <string name="opt_cheat_fl_remover_title">FL Remover</string>
-    <string name="opt_cheat_fl_remover_summary">Removes the Flashlight mod from gameplay.</string>
+    <string name="opt_cheat_fl_remover_summary">Removes the Flashlight effect without changing your mods.</string>
 
     <!-- Account -->
     <string name="opt_category_account">Account</string>
