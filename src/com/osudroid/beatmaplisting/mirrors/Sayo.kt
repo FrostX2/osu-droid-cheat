@@ -21,8 +21,8 @@ class SayoSearchRequestModel : BeatmapMirrorSearchRequestModel {
         query: String,
         offset: Int,
         limit: Int,
-        sort: SortType,
-        order: OrderType,
+        sort: BeatmapMirrorSearchRequestModel.SortType,
+        order: BeatmapMirrorSearchRequestModel.OrderType,
         status: RankedStatus?
     ): HttpUrl = "https://api.sayobot.cn/beatmaplist".toHttpUrl().newBuilder()
         .addQueryParameter("limit", limit.toString())
