@@ -108,6 +108,15 @@ public class Config {
     private static FrameLimiterMode frameLimiter = FrameLimiterMode.MatchRefreshRate;
     private static boolean vsyncEnabled = true;
 
+    private static String cheatAimAssist = "off";
+    private static boolean cheatAimCorrection = false;
+    private static boolean cheatRelaxHack = false;
+    private static boolean cheatHdRemover = false;
+    private static boolean cheatFlRemover = false;
+    private static float cheatTimewarp = 1f;
+    private static float cheatArChanger = -1f;
+    private static float cheatCsChanger = -1f;
+
     private static Map<String, String> skins;
 
     private static Color4[] comboColors;
@@ -165,6 +174,15 @@ public class Config {
         forceMaxRefreshRate = prefs.getBoolean("forceMaxRefreshRate", false);
         frameLimiter = FrameLimiterMode.parse(prefs.getString("frameLimiter", null));
         vsyncEnabled = prefs.getBoolean("vsyncEnabled", true);
+
+        cheatAimAssist = prefs.getString("cheatAimAssist", "off");
+        cheatAimCorrection = prefs.getBoolean("cheatAimCorrection", false);
+        cheatRelaxHack = prefs.getBoolean("cheatRelaxHack", false);
+        cheatHdRemover = prefs.getBoolean("cheatHdRemover", false);
+        cheatFlRemover = prefs.getBoolean("cheatFlRemover", false);
+        cheatTimewarp = parseFloatPreference(prefs.getString("cheatTimewarp", "1.0"), 1f);
+        cheatArChanger = parseOptionalFloatPreference(prefs.getString("cheatArChanger", "off"));
+        cheatCsChanger = parseOptionalFloatPreference(prefs.getString("cheatCsChanger", "off"));
 
         measureDisplaySize();
         setPlayfieldSize(prefs.getInt("playfieldSize", 100) / 100f);
@@ -297,7 +315,7 @@ public class Config {
 
         onlineUsername = prefs.getString("onlineUsername", "");
         onlinePassword = prefs.getString("onlinePassword", "");
-        stayOnline = prefs.getBoolean("stayOnline", false);
+        stayOnline = false;
         forceOfflinePractice = prefs.getBoolean("forceOfflinePractice", false);
         loadAvatar = prefs.getBoolean("loadAvatar",false);
     }
@@ -851,6 +869,58 @@ public class Config {
     public static void setVsyncEnabled(boolean vsyncEnabled) {
         Config.vsyncEnabled = vsyncEnabled;
         setBoolean("vsyncEnabled", vsyncEnabled);
+    }
+
+    public static String getCheatAimAssist() {
+        return cheatAimAssist;
+    }
+
+    public static boolean isCheatAimCorrection() {
+        return cheatAimCorrection;
+    }
+
+    public static boolean isCheatRelaxHack() {
+        return cheatRelaxHack;
+    }
+
+    public static boolean isCheatHdRemover() {
+        return cheatHdRemover;
+    }
+
+    public static boolean isCheatFlRemover() {
+        return cheatFlRemover;
+    }
+
+    public static float getCheatTimewarp() {
+        return cheatTimewarp;
+    }
+
+    public static float getCheatArChanger() {
+        return cheatArChanger;
+    }
+
+    public static float getCheatCsChanger() {
+        return cheatCsChanger;
+    }
+
+    private static float parseFloatPreference(String value, float fallback) {
+        if (value == null) {
+            return fallback;
+        }
+
+        try {
+            return Float.parseFloat(value);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    private static float parseOptionalFloatPreference(String value) {
+        if (value == null || "off".equals(value)) {
+            return -1f;
+        }
+
+        return parseFloatPreference(value, -1f);
     }
 
     public static boolean isShiftPitchInRateChange() {

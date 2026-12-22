@@ -65,6 +65,14 @@ public abstract class GameObject {
         return position;
     }
 
+    /**
+     * Returns the position that aim assist should pull toward, in screen pixels.
+     * Subclasses can override this to follow a moving part, such as a slider ball.
+     */
+    public PointF getAimAssistPosition() {
+        return position;
+    }
+
     public boolean isStartHit() {
         return startHit;
     }

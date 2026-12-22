@@ -5,11 +5,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.InputType.TYPE_CLASS_TEXT
-import android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
 import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
@@ -550,15 +547,6 @@ class SettingsFragment : SettingsFragment() {
 
 
     private fun handleGeneralSectionPreferences() {
-        findPreference<InputPreference>("onlinePassword")!!.setOnTextInputBind {
-            inputType = TYPE_CLASS_TEXT or TYPE_TEXT_VARIATION_PASSWORD
-        }
-
-        findPreference<Preference>("registerAcc")!!.setOnPreferenceClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REGISTER_URL)))
-            true
-        }
-
         findPreference<Preference>("update")!!.setOnPreferenceClickListener {
             UpdateManager.checkNewUpdates(false)
             true
@@ -1110,10 +1098,5 @@ class SettingsFragment : SettingsFragment() {
                 this.height = height
             }
         }
-    }
-
-
-    companion object {
-        const val REGISTER_URL: String = "https://${OnlineManager.hostname}/user/?action=register"
     }
 }

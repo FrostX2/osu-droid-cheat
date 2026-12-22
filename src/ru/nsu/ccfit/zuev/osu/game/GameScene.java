@@ -25,6 +25,7 @@ import com.edlplan.framework.support.ProxySprite;
 import com.edlplan.framework.support.osb.StoryboardSprite;
 import com.edlplan.framework.utils.functionality.SmartIterator;
 import com.osudroid.beatmaps.BeatmapCache;
+import com.osudroid.cheats.ArcCheats;
 import com.osudroid.game.Cursor;
 import com.osudroid.game.CursorEvent;
 import com.osudroid.game.replay.ReplaySettingsPanel;
@@ -217,6 +218,8 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
     public HitWindow hitWindow;
     private ModHashMap lastMods;
+    private ModHashMap lastUserMods;
+    private float hitObjectRadius;
 
     private final AtomicInteger loadingRequestId = new AtomicInteger(0);
     private CompletableFuture<?> loadingPipeline;
@@ -775,6 +778,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         var hitObjects = playableBeatmap.getHitObjects().objects;
         var firstObject = hitObjects.get(0);
         scale = firstObject.getScreenSpaceGameplayScale();
+        hitObjectRadius = (float) firstObject.getScreenSpaceGameplayRadius();
 
         GameHelper.setOverallDifficulty(playableBeatmap.getDifficulty().od);
         GameHelper.setHealthDrain(playableBeatmap.getDifficulty().hp);
@@ -1051,8 +1055,18 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         if (isHUDEditor) {
             modsToUse = new ModHashMap();
             modsToUse.put(ModAutoplay.class);
+        } else if (mods != null) {
+            lastUserMods = mods.deepCopy();
+            modsToUse = lastUserMods.deepCopy();
         } else {
-            modsToUse = mods != null ? mods.deepCopy() : lastMods;
+            modsToUse = lastUserMods != null
+                    ? lastUserMods.deepCopy()
+                    : (lastMods != null ? lastMods.deepCopy() : new ModHashMap());
+        }
+
+        // Cheats are applied to the effective mods only for live gameplay, not for replay playback.
+        if (!isHUDEditor && rfile == null) {
+            ArcCheats.applyMods(modsToUse);
         }
 
         GameLoaderScene scene = new GameLoaderScene(this, beatmapToUse, modsToUse, isRestart);
@@ -2802,6 +2816,10 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         cursorEvent.trackTime = gameplayClock.getCurrentTime() * 1000;
         cursorEvent.offset = offset;
+
+        if (event.isActionDown() || event.isActionMove()) {
+            ArcCheats.applyAimAssist(cursorEvent, judgeableObject, hitObjectRadius);
+        }
 
         if (sprite != null) {
             sprite.setPosition(cursorEvent.position.x, cursorEvent.position.y);

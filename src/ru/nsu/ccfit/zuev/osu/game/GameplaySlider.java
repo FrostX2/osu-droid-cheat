@@ -127,6 +127,11 @@ public class GameplaySlider extends GameObject {
     private final PointF pathEndPosition = new PointF();
 
     /**
+     * The current aim assist target position, in screen pixels.
+     */
+    private final PointF aimAssistPosition = new PointF();
+
+    /**
      * The slider ball sprite.
      */
     private final UIAnimatedSprite ball;
@@ -204,6 +209,7 @@ public class GameplaySlider extends GameObject {
 
         var stackedPosition = beatmapSlider.getScreenSpaceGameplayStackedPosition();
         position.set(stackedPosition.x, stackedPosition.y);
+        aimAssistPosition.set(stackedPosition.x, stackedPosition.y);
 
         hitTime = (float) beatmapSlider.startTime / 1000;
         timePreempt = (float) beatmapSlider.timePreempt / 1000;
@@ -778,6 +784,11 @@ public class GameplaySlider extends GameObject {
         removeFromScene();
     }
 
+    @Override
+    public PointF getAimAssistPosition() {
+        return startHit ? aimAssistPosition : position;
+    }
+
     private void updateTracking(PointF position) {
         if (!startHit) {
             // Do not allow tracking to happen when the slider head is not yet judged.
@@ -1059,6 +1070,7 @@ public class GameplaySlider extends GameObject {
 
         // Ball position
         var ballPos = getPositionAt(bodyProgress, true, false);
+        aimAssistPosition.set(ballPos.x, ballPos.y);
         updateTracking(ballPos);
         listener.onTrackingSliders(isTracking());
 

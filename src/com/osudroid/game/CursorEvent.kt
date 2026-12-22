@@ -103,14 +103,21 @@ class CursorEvent : IPoolable {
         action = event.action
         offset = 0.0
 
+        setScreenPosition(event.x, event.y)
+    }
+
+    /**
+     * Updates the position of this [CursorEvent] in both screen space and playfield space.
+     */
+    fun setScreenPosition(x: Float, y: Float) {
         val width = Config.getRES_WIDTH().toFloat()
         val height = Config.getRES_HEIGHT().toFloat()
 
-        position.x = event.x.coerceIn(0f, width)
-        position.y = event.y.coerceIn(0f, height)
+        position.x = x.coerceIn(0f, width)
+        position.y = y.coerceIn(0f, height)
 
-        trackPosition.x = event.x
-        trackPosition.y = event.y
+        trackPosition.x = position.x
+        trackPosition.y = position.y
 
         if (GameHelper.isHardRock()) {
             trackPosition.y -= height / 2f
