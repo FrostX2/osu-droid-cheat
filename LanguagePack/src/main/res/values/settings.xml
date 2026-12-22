@@ -46,6 +46,9 @@
 
     <!-- Arc cheats -->
     <string name="opt_category_cheats">Arc Cheats</string>
+    <!-- Online status -->
+    <string name="opt_stayonline_title">Stay Online</string>
+    <string name="opt_stayonline_summary">Keep connection to osu!droid server</string>
 
     <string name="opt_cheat_aim_assist_title">Maple Aim Assist</string>
     <string name="opt_cheat_aim_assist_summary">Pulls your input toward the next hit object. V1 is light, V2 balanced, V3 strong.</string>
