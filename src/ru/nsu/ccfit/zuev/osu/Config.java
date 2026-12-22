@@ -125,8 +125,7 @@ public class Config {
     private static float cheatArChanger = 5f;
     private static boolean cheatCsChangerEnabled = false;
     private static float cheatCsChanger = 4f;
-    private static boolean cheatFloatingMenu = false;
-    private static boolean arcLicenseValid = false;
+    private static boolean optimizeModSelection = true;
 
     private static Map<String, String> skins;
 
@@ -191,6 +190,7 @@ public class Config {
         vsyncEnabled = prefs.getBoolean("vsyncEnabled", true);
         logicUpdateRate = parseLogicUpdateRate(prefs.getString("logicUpdateRate", "500"));
         urgentThreads = prefs.getBoolean("urgentThreads", false);
+        optimizeModSelection = prefs.getBoolean("optimizeModSelection", true);
         sustainedPerformance = prefs.getBoolean("sustainedPerformance", false);
         separateLogicFromDrawing = prefs.getBoolean("separateLogicFromDrawing", true);
         unbufferedTouch = prefs.getBoolean("unbufferedTouch", false);
@@ -948,10 +948,7 @@ public class Config {
         setBoolean("vsyncEnabled", vsyncEnabled);
     }
 
-    /**
-     * Reloads only the Arc cheat fields from preferences. Used by the floating cheat menu so that changes
-     * apply immediately without re-running the full configuration load.
-     */
+    /** Reloads the local practice-cheat fields after the quick setup menu changes them. */
     public static void reloadCheatConfig(final Context context) {
         loadCheatConfig(PreferenceManager.getDefaultSharedPreferences(context));
     }
@@ -968,43 +965,34 @@ public class Config {
         cheatArChanger = clamp(prefs.getInt("cheatArChangerValue", 500) / 100f, 0f, 11f);
         cheatCsChangerEnabled = prefs.getBoolean("cheatCsChangerEnabled", false);
         cheatCsChanger = clamp(prefs.getInt("cheatCsChangerValue", 400) / 100f, 0f, 11f);
-        cheatFloatingMenu = prefs.getBoolean("cheatFloatingMenu", false);
-    }
-
-    public static void setArcLicenseValid(boolean valid) {
-        arcLicenseValid = valid;
-    }
-
-    public static boolean isArcLicenseValid() {
-        return arcLicenseValid;
     }
 
     public static String getCheatAimAssist() {
-        return arcLicenseValid ? cheatAimAssist : "off";
+        return cheatAimAssist;
     }
 
     public static float getCheatAimCorrectionStrength() {
-        return arcLicenseValid ? cheatAimCorrectionStrength : 0f;
+        return cheatAimCorrectionStrength;
     }
 
     public static boolean isCheatAimCorrection() {
-        return arcLicenseValid && cheatAimCorrectionStrength > 0f;
+        return "correction".equals(cheatAimAssist) && cheatAimCorrectionStrength > 0f;
     }
 
     public static boolean isCheatRelaxHack() {
-        return arcLicenseValid && cheatRelaxHack;
+        return cheatRelaxHack;
     }
 
     public static boolean isCheatHdRemover() {
-        return arcLicenseValid && cheatHdRemover;
+        return cheatHdRemover;
     }
 
     public static boolean isCheatFlRemover() {
-        return arcLicenseValid && cheatFlRemover;
+        return cheatFlRemover;
     }
 
     public static boolean isCheatTimewarpEnabled() {
-        return arcLicenseValid && cheatTimewarpEnabled;
+        return cheatTimewarpEnabled;
     }
 
     public static float getCheatTimewarp() {
@@ -1012,7 +1000,7 @@ public class Config {
     }
 
     public static boolean isCheatArChangerEnabled() {
-        return arcLicenseValid && cheatArChangerEnabled;
+        return cheatArChangerEnabled;
     }
 
     public static float getCheatArChanger() {
@@ -1020,15 +1008,20 @@ public class Config {
     }
 
     public static boolean isCheatCsChangerEnabled() {
-        return arcLicenseValid && cheatCsChangerEnabled;
+        return cheatCsChangerEnabled;
     }
 
     public static float getCheatCsChanger() {
         return cheatCsChanger;
     }
 
-    public static boolean isCheatFloatingMenu() {
-        return arcLicenseValid && cheatFloatingMenu;
+    public static boolean isOptimizeModSelection() {
+        return optimizeModSelection;
+    }
+
+    public static void setOptimizeModSelection(boolean enabled) {
+        optimizeModSelection = enabled;
+        setBoolean("optimizeModSelection", enabled);
     }
 
     private static float clamp(float value, float min, float max) {

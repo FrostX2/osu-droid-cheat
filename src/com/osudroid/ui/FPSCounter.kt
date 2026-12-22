@@ -24,14 +24,9 @@ class FPSCounter : UIText() {
     private val updateClock
         get() = UIEngine.current.clock
 
-    private val presentedClock
-        get() = UIEngine.current.presentedClock
 
     @UpdateThread
     private var isTrackingPresentedFrames = false
-
-    @UpdateThread
-    private var wasUsingPresentedClock = false
 
     //region Counting logic
 
@@ -61,6 +56,7 @@ class FPSCounter : UIText() {
     private var lastDisplayedFps = 0
     private var lastDisplayedLogicRate = 0
     private var lastDisplayedFrameTime = 0f
+    private var lastLatencyText = "--.-"
 
     private var timeSinceLastUpdate = 0f
     private val updateInterval = 0.1f
@@ -128,10 +124,9 @@ class FPSCounter : UIText() {
         }
     }
 
-    private fun updatePresentedFrameTracking() {
-        // Track presented frames even when VSync is off so the FPS readout is not just the logic rate.
-        val shouldTrack = isVisible
 
+    private fun updatePresentedFrameTracking() {
+        val shouldTrack = isVisible
         if (shouldTrack != isTrackingPresentedFrames) {
             isTrackingPresentedFrames = shouldTrack
             getGlobal().mainActivity.setPresentedFrameTrackingEnabled(shouldTrack)
@@ -139,104 +134,49 @@ class FPSCounter : UIText() {
     }
 
     private fun updateFPS() {
-        // The presented clock's window must cover exactly one update, whichever clock is displayed.
-        presentedClock.processFrame()
+        val elapsed = updateClock.timeInfo.elapsed
+        if (elapsed > 10f) return
 
-        val elapsedUpdateFrameTime = updateClock.elapsedFrameTime
+        val aimRatesChanged = updateAimFPS()
+        val engine = UIEngine.current
+        val newFps = engine.renderedFramesPerSecond
+        val newUps = updateClock.framesPerSecond
 
-        // If the game goes into a suspended state (i.e., debugger attached), we want to ignore really long periods of
-        // no processing.
-        if (elapsedUpdateFrameTime > 10) {
-            return
-        }
-
-        val fpsClock = if (
-            FPSCounterRules.usesPresentedClock(
-                isTrackingPresentedFrames,
-                presentedClock.isAvailable,
-                presentedClock.framesPerSecond
-            )
-        ) presentedClock else updateClock
-
-        val isPresentedClockUsed = fpsClock === presentedClock
-        val hasSourceChanged = isPresentedClockUsed != wasUsingPresentedClock
-
-        wasUsingPresentedClock = isPresentedClockUsed
-
-        // Handle the case where the window has become inactive (we want to show the FPS as it is changing, even if it
-        // is not an outlier).
-        val aimRatesChanged = updateAimFPS() or hasSourceChanged
-        val hasUpdateSpike = FPSCounterRules.isFrameTimeSpike(displayedFrameTime, elapsedUpdateFrameTime)
-        val hasFpsSpike = isPresentedClockUsed &&
-            FPSCounterRules.isFpsSpike(displayedFpsCount, presentedClock.longestFrameTime)
-
-        displayedFrameTime = Interpolation.dampContinuously(
-            displayedFrameTime,
-            elapsedUpdateFrameTime,
-            if (hasUpdateSpike) 0f else dampTime,
-            elapsedUpdateFrameTime
+        val oldFps = displayedFpsCount
+        displayedFpsCount = Interpolation.dampContinuously(
+            displayedFpsCount, newFps, dampTime, elapsed
         )
 
-        displayedFpsCount = when {
-            // Show spike time using the raw longest gap, to account for `framesPerSecond` being so averaged spike
-            // frames do not show.
-            hasFpsSpike -> 1f / presentedClock.longestFrameTime
-            !isPresentedClockUsed && hasUpdateSpike -> 1f / elapsedUpdateFrameTime
-            else -> Interpolation.dampContinuously(
-                displayedFpsCount,
-                fpsClock.framesPerSecond,
-                dampTime,
-                updateClock.timeInfo.elapsed
-            )
-        }
+        val latency = engine.inputLatencyMs
+        val hasSignificantChanges = aimRatesChanged ||
+            kotlin.math.abs(displayedFpsCount - oldFps) >= 1f ||
+            FPSCounterRules.isBelowTarget(displayedFpsCount, 0f, aimFPS)
 
-        // Force update if we are below the target by a certain threshold.
-        val hasSignificantChanges = aimRatesChanged || hasUpdateSpike || hasFpsSpike ||
-            FPSCounterRules.isBelowTarget(displayedFpsCount, displayedFrameTime, aimFPS)
+        if (hasSignificantChanges) requestDisplay()
 
-        if (hasSignificantChanges) {
-            requestDisplay()
-        }
+        timeSinceLastUpdate += elapsed
+        if (!hasSignificantChanges && timeSinceLastUpdate < updateInterval) return
 
-        timeSinceLastUpdate += updateClock.timeInfo.elapsed
-
-        if (!hasSignificantChanges && timeSinceLastUpdate < updateInterval) {
-            return
-        }
-
-        val displayedFps = displayedFpsCount.roundToInt()
-        val displayedLogicRate = updateClock.framesPerSecond.roundToInt()
-        val isHighPrecision = displayedFrameTime < 0.01f
-        val displayedMs = displayedFrameTime * 1000
-
-        val roundedFrameTime = if (isHighPrecision) {
-            (displayedMs * 10).roundToInt() / 10f
+        val fps = displayedFpsCount.roundToInt()
+        val ups = newUps.roundToInt()
+        val latencyText = if (latency.isFinite() && latency >= 0f) {
+            String.format(Locale.US, "%.1f", latency)
         } else {
-            displayedMs.roundToInt().toFloat()
+            "--.-"
         }
 
-        if (!hasSignificantChanges && displayedFps == lastDisplayedFps &&
-            displayedLogicRate == lastDisplayedLogicRate && roundedFrameTime == lastDisplayedFrameTime
-        ) {
-            return
-        }
+        if (!hasSignificantChanges && fps == lastDisplayedFps &&
+            ups == lastDisplayedLogicRate && latencyText == lastLatencyText
+        ) return
 
         timeSinceLastUpdate = 0f
-        lastDisplayedFps = displayedFps
-        lastDisplayedLogicRate = displayedLogicRate
-        lastDisplayedFrameTime = roundedFrameTime
+        lastDisplayedFps = fps
+        lastDisplayedLogicRate = ups
+        lastLatencyText = latencyText
 
         stringBuilder.setLength(0)
-
-        formatter.format(
-            "%.${if (isHighPrecision) "1" else "0"}fms|%dfps|%dups",
-            displayedMs,
-            displayedFps,
-            displayedLogicRate
-        )
-
+        formatter.format("%sms|%dFPS|%dUPS", latencyText, fps, ups)
         text = stringBuilder.toString()
-
         updateColor()
     }
 
@@ -289,11 +229,11 @@ class FPSCounter : UIText() {
         lastDisplayedFps = 0
         lastDisplayedLogicRate = 0
         lastDisplayedFrameTime = 0f
+        lastLatencyText = "--.-"
         timeSinceLastUpdate = 0f
         isDisplayed = false
         timeSinceLastSignificantChange = 0f
         wasVisible = false
-        wasUsingPresentedClock = false
     }
 
     //endregion

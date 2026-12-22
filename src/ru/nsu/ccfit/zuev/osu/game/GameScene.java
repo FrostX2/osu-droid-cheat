@@ -690,6 +690,11 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             ? parsedBeatmap.createDroidPlayableBeatmap(effectiveMods.values())
             : this.playableBeatmap;
 
+        // The live PP counter uses the user's selected mods, not practice-only assist overrides.
+        var ppPlayableBeatmap = effectiveMods == mods || effectiveMods.equals(mods)
+                ? playableBeatmap
+                : parsedBeatmap.createDroidPlayableBeatmap(mods.values());
+
         this.playableBeatmap = playableBeatmap;
 
         if (isHUDEditorMode || OsuSkin.get().getHUDSkinData().hasElement(HUDPPCounter.class)) {
@@ -702,11 +707,11 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     performanceCalculationParameters = new DroidPerformanceCalculationParameters();
 
                     if (droidTimedDifficultyAttributes == null || differentPlayableBeatmap) {
-                        final var finalPlayableBeatmap = playableBeatmap;
+                        final var finalPpPlayableBeatmap = ppPlayableBeatmap;
 
                         ppCalculationJob = Execution.async(ppScope -> {
                             droidTimedDifficultyAttributes = BeatmapDifficultyCalculator.calculateDroidTimedDifficulty(
-                                finalParsedBeatmap, finalPlayableBeatmap, ppScope
+                                finalParsedBeatmap, finalPpPlayableBeatmap, ppScope
                             );
 
                             Execution.updateThread(() -> {
@@ -723,7 +728,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     performanceCalculationParameters = new StandardPerformanceCalculationParameters();
 
                     if (standardTimedDifficultyAttributes == null || differentPlayableBeatmap) {
-                        final var modValues = effectiveMods.values();
+                        final var modValues = mods.values();
 
                         ppCalculationJob = Execution.async(ppScope -> {
                             standardTimedDifficultyAttributes = BeatmapDifficultyCalculator.calculateStandardTimedDifficulty(
@@ -2823,7 +2828,9 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         cursorEvent.offset = offset;
 
         if (event.isActionDown() || event.isActionMove()) {
-            ArcCheats.applyAimAssist(cursorEvent, judgeableObject, hitObjectRadius);
+            ArcCheats.applyAimAssist(cursorEvent, judgeableObject, hitObjectRadius, id);
+        } else {
+            ArcCheats.resetAimAssist(id);
         }
 
         if (sprite != null) {

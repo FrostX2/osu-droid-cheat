@@ -31,6 +31,7 @@ class BeatmapInfoLayout : UILinearContainer() {
     private lateinit var titleText: UIText
     private lateinit var artistText: UIText
     private lateinit var creatorText: UIText
+    private lateinit var statusText: UIText
 
     private lateinit var lengthBadge: UIBadge
     private lateinit var bpmBadge: UIBadge
@@ -48,6 +49,7 @@ class BeatmapInfoLayout : UILinearContainer() {
     private lateinit var versionText: UIText
 
     private var calculationJob: Job? = null
+    private var statusFetchJob: Job? = null
     private var displayedBeatmap: BeatmapInfo? = null
 
 
@@ -94,6 +96,13 @@ class BeatmapInfoLayout : UILinearContainer() {
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
                     applyTheme = { color = it.accentColor * 0.8f }
+                }
+
+                statusText = text {
+                    width = FillParent
+                    font = ResourceManager.getInstance().getFont("smallFont")
+                    text = "Status: Unknown"
+                    applyTheme = { color = it.accentColor * 0.7f }
                 }
             }
 
@@ -171,6 +180,8 @@ class BeatmapInfoLayout : UILinearContainer() {
         artistText.text = beatmapInfo?.artistText ?: "Unknown"
         creatorText.text = "Mapped by ${beatmapInfo?.creator ?: "Unknown"}"
         versionText.text = beatmapInfo?.version ?: "Unknown"
+        displayedBeatmap = beatmapInfo
+        updateBeatmapStatus(beatmapInfo)
         setDifficultyStatistics(beatmapInfo)
     }
 
@@ -179,7 +190,55 @@ class BeatmapInfoLayout : UILinearContainer() {
         artistText.text = roomBeatmap?.artist ?: "Unknown"
         creatorText.text = "Mapped by ${roomBeatmap?.creator ?: "Unknown"}"
         versionText.text = roomBeatmap?.version ?: "Unknown"
+        statusFetchJob?.cancel()
+        statusText.text = "Status: Unknown"
         setDifficultyStatistics(null)
+    }
+
+    private fun updateBeatmapStatus(beatmapInfo: BeatmapInfo?) {
+        statusFetchJob?.cancel()
+
+        if (beatmapInfo == null) {
+            statusText.text = "Status: Unknown"
+            return
+        }
+
+        statusText.text = formatBeatmapStatus(beatmapInfo.status)
+        val setId = beatmapInfo.setId?.toLong() ?: return
+        statusText.text = "Status: Checking osu!direct…"
+
+        statusFetchJob = async {
+            val remoteStatus = try {
+                BeatmapMirror.OSU_DIRECT.handleBeatmapsetLink(setId).status
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w("BeatmapInfoLayout", "Could not fetch beatmap status from osu!direct", e)
+                null
+            }
+
+            ensureActive()
+            if (remoteStatus != null) {
+                beatmapInfo.status = remoteStatus.value
+                DatabaseManager.beatmapInfoTable.update(beatmapInfo)
+            }
+
+            updateThread {
+                if (displayedBeatmap === beatmapInfo) {
+                    statusText.text = formatBeatmapStatus(remoteStatus?.value ?: beatmapInfo.status)
+                }
+            }
+        }
+    }
+
+    private fun formatBeatmapStatus(value: Int?): String {
+        val status = value?.let { runCatching { RankedStatus.valueOf(it) }.getOrNull() }
+        val label = when (status) {
+            RankedStatus.loved -> "Loved"
+            RankedStatus.ranked, RankedStatus.approved, RankedStatus.qualified -> "Ranked"
+            RankedStatus.pending, RankedStatus.workInProgress, RankedStatus.graveyard -> "Graveyard"
+            null -> "Unknown"
+        }
+        return "Status: $label"
     }
 
     /**
@@ -246,6 +305,8 @@ class BeatmapInfoLayout : UILinearContainer() {
     fun cancelCalculation() {
         calculationJob?.cancel()
         calculationJob = null
+        statusFetchJob?.cancel()
+        statusFetchJob = null
     }
 
     private fun updateDisplay(beatmapInfo: BeatmapInfo) {

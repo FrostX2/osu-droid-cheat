@@ -20,6 +20,7 @@ import org.anddev.andengine.util.annotation.GLThread
 import javax.microedition.khronos.opengles.*
 import kotlin.math.*
 import org.anddev.andengine.engine.camera.Camera
+import java.util.concurrent.ConcurrentLinkedQueue
 
 class UIEngine(val context: Activity, options: EngineOptions) : Engine(options),
     IClockProvider<ThrottledFrameClock> {
@@ -29,6 +30,16 @@ class UIEngine(val context: Activity, options: EngineOptions) : Engine(options),
      * Measures the rate at which frames are presented to the display.
      */
     val presentedClock = PresentedFrameClock()
+
+    @Volatile var renderedFramesPerSecond = 0f
+        private set
+
+    @Volatile var inputLatencyMs = Float.NaN
+        private set
+
+    private val pendingInputTimes = ConcurrentLinkedQueue<Long>()
+    private var renderWindowStart = 0L
+    private var renderWindowFrames = 0
 
     /**
      * The global HUD used for overlays (menus, dialogs, etc).
@@ -104,6 +115,7 @@ class UIEngine(val context: Activity, options: EngineOptions) : Engine(options),
         }
 
         super.onDrawScene(pGL)
+        recordRenderedFrame()
     }
 
 
@@ -200,14 +212,54 @@ class UIEngine(val context: Activity, options: EngineOptions) : Engine(options),
         return super.onTouchScene(scene, event)
     }
 
+    override fun onTouchEvent(event: TouchEvent): Boolean {
+        val eventTime = event.eventTime
+        if (eventTime > 0L) pendingInputTimes.add(eventTime * 1_000_000L)
+        return super.onTouchEvent(event)
+    }
+
+    private fun recordRenderedFrame() {
+        val now = System.nanoTime()
+
+        if (renderWindowStart == 0L) {
+            renderWindowStart = now
+            renderWindowFrames = 1
+            return
+        }
+
+        renderWindowFrames++
+        val elapsed = now - renderWindowStart
+
+        if (elapsed >= 250_000_000L) {
+            renderedFramesPerSecond = renderWindowFrames * 1e9f / elapsed
+            renderWindowStart = now
+            renderWindowFrames = 0
+        }
+    }
+
     @GLThread
     override fun onPresentedFrames(pBatch: PresentedFrameBatch) {
         if (pBatch.wasReset) {
             presentedClock.reset()
+            pendingInputTimes.clear()
+            inputLatencyMs = Float.NaN
         }
 
         for (i in 0 until pBatch.count) {
-            presentedClock.onFramePresented(pBatch.presentTimes[i])
+            val presentTime = pBatch.presentTimes[i]
+            presentedClock.onFramePresented(presentTime)
+
+            while (true) {
+                val inputTime = pendingInputTimes.peek() ?: break
+                if (inputTime > presentTime) break
+                pendingInputTimes.poll()
+                inputLatencyMs = (presentTime - inputTime) / 1_000_000f
+            }
+        }
+
+        if (!pBatch.isAvailable) {
+            pendingInputTimes.clear()
+            inputLatencyMs = Float.NaN
         }
 
         presentedClock.isAvailable = pBatch.isAvailable
