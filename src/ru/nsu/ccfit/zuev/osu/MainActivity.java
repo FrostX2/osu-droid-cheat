@@ -44,9 +44,6 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.osudroid.BuildSettings;
 import com.osudroid.FrameLimiterMode;
-import com.osudroid.cheats.ArcFloatingMenu;
-import com.osudroid.license.LicenseManager;
-import com.osudroid.ui.ArcLicenseDialog;
 import com.osudroid.beatmaplisting.BeatmapArchiveImporter;
 import com.osudroid.beatmaplisting.BeatmapLink;
 import com.osudroid.beatmaplisting.BeatmapListing;
@@ -148,7 +145,6 @@ public class MainActivity extends BaseGameActivity implements
 
     private final AtomicReference<BeatmapLink> pendingBeatmapLink = new AtomicReference<>();
     private volatile boolean startupFinished;
-    private boolean licensePromptShown = false;
 
     @Override
     public Engine onLoadEngine() {
@@ -164,7 +160,6 @@ public class MainActivity extends BaseGameActivity implements
 
         Config.loadConfig(this);
         applySustainedPerformanceMode(Config.isSustainedPerformance());
-        LicenseManager.initialize(this);
         StringTable.setContext(this);
         ToastLogger.init(this);
         initialGameDirectory();
@@ -423,10 +418,6 @@ public class MainActivity extends BaseGameActivity implements
                     openPendingBeatmapLink();
 
                     GlobalManager.getInstance().getMainScene().loadBannerSprite();
-                    runOnUiThread(() -> {
-                        showStartupLicensePrompt();
-                        syncArcFloatingMenu();
-                    });
                 });
             }
         });
@@ -879,8 +870,6 @@ public class MainActivity extends BaseGameActivity implements
     public void onResume() {
         super.onResume();
         activityVisible = true;
-        LicenseManager.refreshLicense(this);
-        syncArcFloatingMenu();
 
         logFlushFuture = scheduledExecutor.scheduleAtFixedRate(Multiplayer::flushLog, 0, 5, TimeUnit.SECONDS);
 
@@ -910,7 +899,6 @@ public class MainActivity extends BaseGameActivity implements
     public void onPause() {
         super.onPause();
         activityVisible = false;
-        ArcFloatingMenu.hide();
 
         if (logFlushFuture != null && !logFlushFuture.isCancelled()) {
             logFlushFuture.cancel(false);
@@ -960,7 +948,6 @@ public class MainActivity extends BaseGameActivity implements
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        ArcFloatingMenu.hide();
 
         Multiplayer.flushLog();
         AccessibilityDetector.unregister(this);
@@ -970,42 +957,6 @@ public class MainActivity extends BaseGameActivity implements
         if (listener != null) {
             ((DisplayManager) getSystemService(DISPLAY_SERVICE)).unregisterDisplayListener(listener);
         }
-    }
-
-    /**
-     * Checks the stored license once after startup and prompts for a key when needed. A valid key
-     * still unlocks cheats while a missing/invalid one only disables the cheat menu.
-     */
-    private void showStartupLicensePrompt() {
-        if (licensePromptShown || isFinishing() || isDestroyed()) {
-            return;
-        }
-        licensePromptShown = true;
-
-        LicenseManager.refreshLicense(this);
-        if (LicenseManager.isLicensed(this)) {
-            ToastLogger.showText(com.osudroid.resources.R.string.arc_license_key_valid_toast, false);
-        } else {
-            showArcLicenseDialog();
-        }
-    }
-
-    public void showArcLicenseDialog() {
-        if (isFinishing() || isDestroyed()) {
-            return;
-        }
-        new ArcLicenseDialog().show();
-    }
-
-    /**
-     * Shows or hides the floating cheat menu based on the stored license, user preference and
-     * overlay permission. Safe to call from UI callbacks.
-     */
-    public void syncArcFloatingMenu() {
-        boolean enabled = LicenseManager.isLicensed(this)
-                && Config.isCheatFloatingMenu()
-                && Settings.canDrawOverlays(this);
-        ArcFloatingMenu.update(this, enabled);
     }
 
     @Override

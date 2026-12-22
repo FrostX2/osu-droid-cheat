@@ -498,20 +498,25 @@ class BeatmapSetDetails(
 
         val beatmaps = beatmapSet.beatmaps
 
-        for (i in beatmaps.indices) {
-            val beatmap = beatmaps[i]
-            val button = TextView(ContextThemeWrapper(context, R.style.beatmap_difficulty_icon))
-            difficulty.addView(button)
+        if (beatmaps.isNotEmpty()) {
+            for (beatmap in beatmaps) {
+                val button = TextView(ContextThemeWrapper(context, R.style.beatmap_difficulty_icon))
+                difficulty.addView(button)
 
-            button.setTextColor(OsuColors.getStarRatingColor(beatmap.starRating).toInt())
-            button.setOnClickListener { selectDifficulty(button, beatmap) }
+                button.setTextColor(OsuColors.getStarRatingColor(beatmap.starRating).toInt())
+                button.setOnClickListener { selectDifficulty(button, beatmap) }
+            }
+
+            val initialIndex = beatmaps.indexOfFirst { it.id == initialBeatmapId }.coerceAtLeast(0)
+            selectDifficulty(difficulty[initialIndex] as TextView, beatmaps[initialIndex])
+            updatePreviewButton()
+            previewButton.setOnClickListener { holder.previewPlayer.toggle(beatmapSet) }
+        } else {
+            difficulty.visibility = GONE
+            details.text = "Difficulty details are unavailable from this Sayo search result. You can still download the set."
+            previewButton.visibility = GONE
+            previewButton.setOnClickListener(null)
         }
-
-        val initialIndex = beatmaps.indexOfFirst { it.id == initialBeatmapId }.coerceAtLeast(0)
-        selectDifficulty(difficulty[initialIndex] as TextView, beatmaps[initialIndex])
-
-        updatePreviewButton()
-        previewButton.setOnClickListener { holder.previewPlayer.toggle(beatmapSet) }
 
         val suggestedDownloadFilename = "${beatmapSet.id} ${beatmapSet.artist} - ${beatmapSet.title}"
 
@@ -789,8 +794,11 @@ class BeatmapSetViewHolder(
             cover.setImageDrawable(null)
         }
 
+        previewButton.visibility = if (beatmapSet.beatmaps.isEmpty()) GONE else VISIBLE
         updatePreviewButtons()
-        previewButton.setOnClickListener { previewPlayer.toggle(beatmapSet) }
+        previewButton.setOnClickListener {
+            if (beatmapSet.beatmaps.isNotEmpty()) previewPlayer.toggle(beatmapSet)
+        }
 
         val suggestedDownloadFilename = "${beatmapSet.id} ${beatmapSet.artist} - ${beatmapSet.title}"
 

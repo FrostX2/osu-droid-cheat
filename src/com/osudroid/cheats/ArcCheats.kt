@@ -7,36 +7,29 @@ import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.game.GameObject
 import ru.nsu.ccfit.zuev.osu.game.GameplaySpinner
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
 
-/**
- * Implements the Arc client cheat list on top of the existing gameplay systems.
- */
+/** Local practice assists applied to a gameplay-only copy of the selected mod set. */
 object ArcCheats {
 
-    /**
-     * Builds the mod set used internally for gameplay while leaving the user's selected mods untouched.
-     */
-    @JvmStatic
-    fun createEffectiveMods(userMods: ModHashMap): ModHashMap {
-        val effectiveMods = userMods.deepCopy()
-        if (Config.isArcLicenseValid()) {
-            applyMods(effectiveMods)
-        }
-        return effectiveMods
-    }
+    private data class AimSmoothingState(
+        var mode: String,
+        var offsetX: Float = 0f,
+        var offsetY: Float = 0f,
+        var lastEventTime: Long = 0L
+    )
 
-    /**
-     * Applies the configured cheats to an internal effective mod set. This must only be called on a copy,
-     * never on the user's selected mods.
-     */
+    private val aimSmoothing = HashMap<Int, AimSmoothingState>()
+
+    /** Build the mod set used by gameplay without changing selected mods or replay/stat metadata. */
+    @JvmStatic
+    fun createEffectiveMods(userMods: ModHashMap): ModHashMap = userMods.deepCopy().also(::applyMods)
+
+    /** Apply gameplay-only changes to an internal mod copy. */
     @JvmStatic
     fun applyMods(mods: ModHashMap) {
-        if (!Config.isArcLicenseValid()) {
-            return
-        }
-
         if (Config.isCheatHdRemover()) {
             mods.remove(ModHidden::class)
         }
@@ -65,102 +58,101 @@ object ArcCheats {
         val csEnabled = Config.isCheatCsChangerEnabled()
         if (arEnabled || csEnabled) {
             val adjustment = mods.ofType<ModDifficultyAdjust>() ?: ModDifficultyAdjust()
-
-            if (arEnabled) {
-                adjustment.ar = Config.getCheatArChanger()
-            }
-
-            if (csEnabled) {
-                adjustment.cs = Config.getCheatCsChanger()
-            }
-
+            if (arEnabled) adjustment.ar = Config.getCheatArChanger()
+            if (csEnabled) adjustment.cs = Config.getCheatCsChanger()
             mods.put(adjustment)
         }
     }
 
-    /**
-     * Applies Maple Aim Assist and Aim Correction to a cursor event using the current gameplay target.
-     */
+    /** Applies a smoothed aim adjustment to the current input event. */
     @JvmStatic
-    fun applyAimAssist(event: CursorEvent, target: GameObject?, hitRadius: Float) {
-        if (!Config.isArcLicenseValid() || target == null || target is GameplaySpinner) {
+    @JvmOverloads
+    fun applyAimAssist(event: CursorEvent, target: GameObject?, hitRadius: Float, cursorId: Int = 0) {
+        val mode = Config.getCheatAimAssist().lowercase()
+        val rawX = event.position.x
+        val rawY = event.position.y
+
+        if (mode == "off") {
+            aimSmoothing.remove(cursorId)
             return
         }
 
-        val mode = Config.getCheatAimAssist()
-        val modeStrength = aimAssistStrength(mode)
-        val correctionStrength = Config.getCheatAimCorrectionStrength()
-
-        if (modeStrength <= 0f && correctionStrength <= 0f) {
-            return
+        val state = aimSmoothing.getOrPut(cursorId) { AimSmoothingState(mode) }
+        if (state.mode != mode) {
+            state.mode = mode
+            state.offsetX = 0f
+            state.offsetY = 0f
         }
 
-        val targetPosition = target.getAimAssistPosition()
-        val deltaX = targetPosition.x - event.position.x
-        val deltaY = targetPosition.y - event.position.y
-        val distance = hypot(deltaX.toDouble(), deltaY.toDouble()).toFloat()
-
-        if (distance <= 0.001f) {
-            return
-        }
-
+        val validTarget = target?.takeUnless { it is GameplaySpinner }
+        val targetPosition = validTarget?.getAimAssistPosition()
+        val dx = targetPosition?.x?.minus(rawX) ?: 0f
+        val dy = targetPosition?.y?.minus(rawY) ?: 0f
+        val distance = hypot(dx.toDouble(), dy.toDouble()).toFloat()
         val radius = max(hitRadius, 1f)
+        val strength = aimAssistStrength(mode)
+        val activationRadius = aimAssistActivationRadius(mode, radius)
 
-        if (correctionStrength > 0f && distance <= radius * AIM_CORRECTION_RADIUS_MULTIPLIER) {
-            event.setScreenPosition(
-                event.position.x + deltaX * correctionStrength.coerceIn(0f, 1f),
-                event.position.y + deltaY * correctionStrength.coerceIn(0f, 1f)
-            )
-            return
+        val desiredOffsetX: Float
+        val desiredOffsetY: Float
+        if (targetPosition != null && strength > 0f && distance <= activationRadius) {
+            desiredOffsetX = dx * strength
+            desiredOffsetY = dy * strength
+        } else {
+            desiredOffsetX = 0f
+            desiredOffsetY = 0f
         }
 
-        if (modeStrength <= 0f) {
-            return
+        val elapsedMillis = if (state.lastEventTime == 0L) {
+            16f
+        } else {
+            (event.systemTime - state.lastEventTime).toFloat().coerceIn(1f, 50f)
+        }
+        state.lastEventTime = event.systemTime
+
+        // Smooth the assistance offset rather than snapping the input to the target.
+        val smoothing = (1f - exp(-elapsedMillis / AIM_SMOOTHING_MILLIS)).coerceIn(0f, 1f)
+        state.offsetX += (desiredOffsetX - state.offsetX) * smoothing
+        state.offsetY += (desiredOffsetY - state.offsetY) * smoothing
+
+        if (abs(state.offsetX) > 0.01f || abs(state.offsetY) > 0.01f) {
+            event.setScreenPosition(rawX + state.offsetX, rawY + state.offsetY)
         }
 
-        val activationRadius = max(radius * aimAssistRadiusMultiplier(mode), aimAssistMinimumRadius(mode))
-        if (distance > activationRadius) {
-            return
+        if (event.isActionUp) {
+            aimSmoothing.remove(cursorId)
         }
-
-        event.setScreenPosition(
-            event.position.x + deltaX * modeStrength,
-            event.position.y + deltaY * modeStrength
-        )
     }
 
-    /**
-     * Returns the pull strength of the given Maple Aim Assist mode, or `0` when disabled.
-     */
+    @JvmStatic
+    fun resetAimAssist(cursorId: Int) {
+        aimSmoothing.remove(cursorId)
+    }
+
+    /** Strength of the selected aim mode. Aim correction gets its strength from its separate slider. */
     @JvmStatic
     fun aimAssistStrength(mode: String?): Float = when (mode?.lowercase()) {
-        "v1" -> 0.14f
-        "v2" -> 0.28f
-        "v3" -> 0.45f
+        "correction" -> Config.getCheatAimCorrectionStrength()
+        "v1" -> 0.12f
+        "v2" -> 0.26f
+        "v3" -> 0.42f
+        "silent" -> 0.035f
         else -> 0f
     }
 
-    private fun aimAssistRadiusMultiplier(mode: String?): Float = when (mode?.lowercase()) {
-        "v1" -> 2.5f
-        "v2" -> 3.5f
-        "v3" -> 5f
+    private fun aimAssistActivationRadius(mode: String, radius: Float): Float = when (mode) {
+        "correction" -> radius * 1.4f
+        "v1" -> max(radius * 2.5f, 80f)
+        "v2" -> max(radius * 3.5f, 120f)
+        "v3" -> max(radius * 5f, 180f)
+        "silent" -> max(radius * 0.9f, 48f)
         else -> 0f
     }
 
-    private fun aimAssistMinimumRadius(mode: String?): Float = when (mode?.lowercase()) {
-        "v1" -> 80f
-        "v2" -> 120f
-        "v3" -> 180f
-        else -> 0f
-    }
-
-    private const val AIM_CORRECTION_RADIUS_MULTIPLIER = 1.15f
+    private const val AIM_SMOOTHING_MILLIS = 42f
 }
 
-/**
- * Internal rate override used for the Timewarp cheat. It is only placed in the effective mod set and is never
- * shown as a selected mod or written to scores and replays.
- */
+/** Internal time override stored only in the gameplay-effective mod set. */
 private class ModArcTimewarp(private val multiplier: Float) : Mod(), IModApplicableToTrackRate {
     override val name = "Timewarp"
     override val acronym = "TW"
