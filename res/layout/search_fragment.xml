@@ -75,6 +75,307 @@
             android:paddingRight="24dp"
             tools:text="Folder" />
 
+        <Button
+            android:id="@+id/cheat_button"
+            style="@style/button_borderless"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_weight="0"
+            android:gravity="center"
+            android:padding="0dp"
+            android:text="Cheat"
+            android:textSize="10sp"
+            tools:text="Cheat" />
+
     </LinearLayout>
+
+    <!-- Cheat panel -->
+    <LinearLayout
+        android:id="@+id/cheat_panel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/options"
+        android:layout_alignLeft="@id/frg_body"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/rounded_rect"
+        android:backgroundTint="@color/colorPrimary"
+        android:divider="@drawable/divider"
+        android:orientation="vertical"
+        android:showDividers="middle"
+        android:visibility="gone"
+        android:padding="12dp">
+
+        <!-- Aim mode -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Aim Mode: "
+                android:textColor="#FFF"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/cheat_aim_mode_button"
+                style="@style/button_borderless"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:padding="8dp"
+                android:text="Off"
+                android:textColor="#FFF"
+                android:textSize="14sp"
+                tools:text="Aim Correction" />
+        </LinearLayout>
+
+        <!-- Aim correction strength -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Correction: "
+                android:textColor="#FFF"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/cheat_aim_correction_strength"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="0"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/cheat_aim_correction_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0%"
+                android:textColor="#FFF"
+                android:textSize="14sp"
+                android:minWidth="40dp"
+                android:gravity="end" />
+        </LinearLayout>
+
+        <!-- Relax Hack -->
+        <CheckBox
+            android:id="@+id/cheat_relax_hack"
+            style="@style/button_borderless"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:button="@null"
+            android:drawableLeft="@drawable/checkbox_unchecked"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="8dp"
+            android:text="Relax Hack"
+            android:textColor="#FFF"
+            android:textSize="14sp" />
+
+        <!-- Timewarp -->
+        <CheckBox
+            android:id="@+id/cheat_timewarp_enabled"
+            style="@style/button_borderless"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:button="@null"
+            android:drawableLeft="@drawable/checkbox_unchecked"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="8dp"
+            android:text="Timewarp"
+            android:textColor="#FFF"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/cheat_timewarp_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Speed: "
+                android:textColor="#FFF"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/cheat_timewarp_value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="300"
+                android:progress="100"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/cheat_timewarp_value_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="1.00x"
+                android:textColor="#FFF"
+                android:textSize="14sp"
+                android:minWidth="50dp"
+                android:gravity="end" />
+        </LinearLayout>
+
+        <!-- AR Changer -->
+        <CheckBox
+            android:id="@+id/cheat_ar_changer_enabled"
+            style="@style/button_borderless"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:button="@null"
+            android:drawableLeft="@drawable/checkbox_unchecked"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="8dp"
+            android:text="AR Changer"
+            android:textColor="#FFF"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/cheat_ar_changer_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="AR: "
+                android:textColor="#FFF"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/cheat_ar_changer_value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="1250"
+                android:progress="500"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/cheat_ar_changer_value_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="5.00"
+                android:textColor="#FFF"
+                android:textSize="14sp"
+                android:minWidth="45dp"
+                android:gravity="end" />
+        </LinearLayout>
+
+        <!-- CS Changer -->
+        <CheckBox
+            android:id="@+id/cheat_cs_changer_enabled"
+            style="@style/button_borderless"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:button="@null"
+            android:drawableLeft="@drawable/checkbox_unchecked"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="8dp"
+            android:text="CS Changer"
+            android:textColor="#FFF"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/cheat_cs_changer_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CS: "
+                android:textColor="#FFF"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/cheat_cs_changer_value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="1500"
+                android:progress="400"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/cheat_cs_changer_value_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="4.00"
+                android:textColor="#FFF"
+                android:textSize="14sp"
+                android:minWidth="45dp"
+                android:gravity="end" />
+        </LinearLayout>
+
+        <!-- HD Remover -->
+        <CheckBox
+            android:id="@+id/cheat_hd_remover"
+            style="@style/button_borderless"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:button="@null"
+            android:drawableLeft="@drawable/checkbox_unchecked"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="8dp"
+            android:text="HD Remover"
+            android:textColor="#FFF"
+            android:textSize="14sp" />
+
+        <!-- FL Remover -->
+        <CheckBox
+            android:id="@+id/cheat_fl_remover"
+            style="@style/button_borderless"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:button="@null"
+            android:drawableLeft="@drawable/checkbox_unchecked"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="8dp"
+            android:text="FL Remover"
+            android:textColor="#FFF"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+
 
 </RelativeLayout>

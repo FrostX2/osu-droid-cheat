@@ -156,8 +156,8 @@ public class Config {
         Map.entry("room_max_players", new int[] { 2, 16 }),
         Map.entry("cheatAimCorrectionStrength", new int[] { 0, 100 }),
         Map.entry("cheatTimewarpValue", new int[] { 50, 300 }),
-        Map.entry("cheatArChangerValue", new int[] { 0, 1100 }),
-        Map.entry("cheatCsChangerValue", new int[] { 0, 1100 })
+        Map.entry("cheatArChangerValue", new int[] { 0, 1250 }),
+        Map.entry("cheatCsChangerValue", new int[] { 0, 1500 })
     );
 
     /**
@@ -962,9 +962,9 @@ public class Config {
         cheatTimewarpEnabled = prefs.getBoolean("cheatTimewarpEnabled", false);
         cheatTimewarp = clamp(prefs.getInt("cheatTimewarpValue", 100) / 100f, 0.5f, 3f);
         cheatArChangerEnabled = prefs.getBoolean("cheatArChangerEnabled", false);
-        cheatArChanger = clamp(prefs.getInt("cheatArChangerValue", 500) / 100f, 0f, 11f);
+        cheatArChanger = clamp(prefs.getInt("cheatArChangerValue", 500) / 100f, 0f, 12.5f);
         cheatCsChangerEnabled = prefs.getBoolean("cheatCsChangerEnabled", false);
-        cheatCsChanger = clamp(prefs.getInt("cheatCsChangerValue", 400) / 100f, 0f, 11f);
+        cheatCsChanger = clamp(prefs.getInt("cheatCsChangerValue", 400) / 100f, 0f, 15f);
     }
 
     public static String getCheatAimAssist() {

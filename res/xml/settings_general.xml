@@ -41,6 +41,7 @@
 
     </PreferenceCategory>
 
+    
     <PreferenceCategory android:title="@string/opt_category_community">
 
         <CheckBoxPreference

@@ -203,6 +203,22 @@ object ModMenu : UIScene() {
 
                     +searchInput
 
+                    +UITextButton().apply {
+                        text = "Cheat"
+                        isEnabled = false
+                        leadingIcon = UISprite().apply {
+                            textureRegion = ResourceManager.getInstance().getTexture("tune")
+                            width = 28f
+                            height = 28f
+                        }
+                        onActionUp = {
+                            ResourceManager.getInstance().getSound("click-short-confirm")?.play()
+                            // Open cheat panel - will be implemented via search_fragment cheat controls
+                            ToastLogger.showText("Cheat controls in search_fragment", false)
+                        }
+                        onActionCancel = { ResourceManager.getInstance().getSound("click-short")?.play() }
+                    }
+
                     +UISprite().apply {
                         textureRegion = ResourceManager.getInstance().getTexture("search-small")
                         size = Vec2(52f, 28f)

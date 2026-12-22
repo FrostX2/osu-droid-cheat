@@ -51,15 +51,19 @@
     <string name="opt_cheat_aim_assist_summary">Pulls your input toward the next hit object. V1 is light, V2 balanced, V3 strong.</string>
     <string-array name="cheat_aim_assist_names">
         <item>Off</item>
+        <item>Aim Correction</item>
         <item>Maple Aim Assist V1</item>
         <item>Maple Aim Assist V2</item>
         <item>Maple Aim Assist V3</item>
+        <item>Silent Aim</item>
     </string-array>
     <string-array name="cheat_aim_assist_values">
         <item>off</item>
+        <item>correction</item>
         <item>v1</item>
         <item>v2</item>
         <item>v3</item>
+        <item>silent</item>
     </string-array>
 
     <string name="opt_cheat_aim_correction_title">Aim Correction</string>
