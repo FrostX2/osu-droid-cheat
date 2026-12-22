@@ -31,6 +31,7 @@ import android.content.Context;
 import android.opengl.EGL14;
 import android.opengl.EGLExt;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
@@ -225,6 +226,15 @@ public class GLSurfaceView extends SurfaceView implements SurfaceHolder.Callback
 	 * Whether the GL thread waits for a {@link android.view.Choreographer} vertical sync callback after each swap.
 	 */
 	private volatile boolean mChoreographerPacingEnabled = false;
+
+	/** Target GL redraw rate in frames per second; zero means uncapped. */
+	private volatile float mRenderFrameRateCapHz = 0f;
+
+	/** Priority applied to each newly-created GL thread. */
+	private volatile int mRenderThreadPriority = android.os.Process.THREAD_PRIORITY_DEFAULT;
+
+	/** Whether touch dispatch should request unbuffered delivery. */
+	private volatile boolean mUnbufferedTouchEnabled = false;
 	// END osu!droid modified
 
 	// BEGIN osu!droid modified: presented frame tracking
@@ -509,6 +519,21 @@ public class GLSurfaceView extends SurfaceView implements SurfaceHolder.Callback
 	public void setChoreographerPacingEnabled(final boolean enabled) {
 		this.mChoreographerPacingEnabled = enabled;
 	}
+
+	/** Sets an independent cap for GL redraws. Zero disables software frame limiting. */
+	public void setRenderFrameRateCapHz(final float framesPerSecond) {
+		this.mRenderFrameRateCapHz = framesPerSecond > 0f ? framesPerSecond : 0f;
+	}
+
+	/** Sets the priority used by the next GL thread. This is read when the surface is resumed. */
+	public void setRenderThreadPriority(final int priority) {
+		this.mRenderThreadPriority = priority;
+	}
+
+	/** Enables unbuffered touch delivery starting with the next touch sequence. */
+	public void setUnbufferedTouchEnabled(final boolean enabled) {
+		this.mUnbufferedTouchEnabled = enabled;
+	}
 	// END osu!droid modified
 
 	// BEGIN osu!droid modified: presented frame tracking
@@ -535,6 +560,15 @@ public class GLSurfaceView extends SurfaceView implements SurfaceHolder.Callback
 	 */
 	public void resetPresentedFrameTracking() {
 		this.mPresentedFrameTracker.reset();
+	}
+
+	@Override
+	public boolean dispatchTouchEvent(final MotionEvent event) {
+		if (this.mUnbufferedTouchEnabled && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+			this.requestUnbufferedDispatch(event);
+		}
+
+		return super.dispatchTouchEvent(event);
 	}
 
 	/**
@@ -692,6 +726,14 @@ public class GLSurfaceView extends SurfaceView implements SurfaceHolder.Callback
 			 * EGL.
 			 */
 			try {
+				if (GLSurfaceView.this.mRenderThreadPriority != android.os.Process.THREAD_PRIORITY_DEFAULT) {
+					try {
+						android.os.Process.setThreadPriority(GLSurfaceView.this.mRenderThreadPriority);
+					} catch (final RuntimeException ignored) {
+						// Keep the default priority if this device denies the requested scheduling priority.
+					}
+				}
+
 				try {
 					sEglSemaphore.acquire();
 				} catch (final InterruptedException e) {
@@ -775,6 +817,7 @@ public class GLSurfaceView extends SurfaceView implements SurfaceHolder.Callback
 					tellRendererSurfaceChanged = false;
 				}
 				if((w > 0) && (h > 0)) {
+					final long renderFrameStartNanos = System.nanoTime();
 					/* draw a frame here */
 					this.mRenderer.onDrawFrame(gl);
 
@@ -812,6 +855,15 @@ public class GLSurfaceView extends SurfaceView implements SurfaceHolder.Callback
 						}
 
 						this.mVSyncWaiter.waitForVSync();
+					}
+
+					final float frameRateCapHz = GLSurfaceView.this.mRenderFrameRateCapHz;
+					if (frameRateCapHz > 0f) {
+						final long frameBudgetNanos = (long) (1_000_000_000d / frameRateCapHz);
+						final long remainingNanos = frameBudgetNanos - (System.nanoTime() - renderFrameStartNanos);
+						if (remainingNanos > 0) {
+							Thread.sleep(remainingNanos / 1_000_000L, (int) (remainingNanos % 1_000_000L));
+						}
 					}
 
 					this.mRenderer.onFrameSwapped(gl);

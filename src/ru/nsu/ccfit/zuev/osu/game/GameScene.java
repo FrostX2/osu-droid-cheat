@@ -1370,7 +1370,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             hud.attachChild(skipBtn);
         }
 
-        String playname = Config.getOnlineUsername();
+        String playname = Config.getPlayerName();
 
         if (GameHelper.isAutoplay() || replaying) {
             playname = replaying ? GlobalManager.getInstance().getScoring().getReplayStat().getPlayerName() : "osu!";
@@ -1531,7 +1531,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             var touchOptions = new TouchOptions();
             touchOptions.setRunOnUpdateThread(true);
             touchOptions.setProcessHistoricalEvents(Config.isHighPrecisionInput());
-            touchOptions.setUseRawPointer(Config.isHighPrecisionInput());
+            touchOptions.setUseRawPointer(Config.isRefreshCursorBeforeDrawing());
             // Gameplay only needs each touch event's time, which is carried without retaining a MotionEvent copy.
             touchOptions.setRetainMotionEvent(false);
 

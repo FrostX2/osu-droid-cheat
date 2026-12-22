@@ -47,7 +47,7 @@ public class StatisticV2 implements Serializable {
     private float hp = 1;
     private float diffModifier = 1;
     private ModHashMap mod = new ModHashMap();
-    private String playerName = Config.getOnlineUsername();
+    private String playerName = Config.getPlayerName();
     private String replayFilename = "";
     private long forcedScore = -1;
     private String mark = null;

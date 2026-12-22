@@ -128,10 +128,8 @@ public class MainActivity extends BaseGameActivity implements
     private ScheduledFuture<?> logFlushFuture;
     private Display display;
     private DisplayManager.DisplayListener displayListener;
-    /**
-     * The maximum limit of the update rate, regardless of the frame limiter setting.
-     */
-    private static final float MAXIMUM_UPDATE_HZ = 1000;
+    /** Maximum supported rate for both logic updates and GL redraws. */
+    private static final float MAXIMUM_FRAME_RATE_HZ = 1000;
 
     private float currentRefreshRate = 60;
 
@@ -165,6 +163,7 @@ public class MainActivity extends BaseGameActivity implements
         reportGlesVersion();
 
         Config.loadConfig(this);
+        applySustainedPerformanceMode(Config.isSustainedPerformance());
         LicenseManager.initialize(this);
         StringTable.setContext(this);
         ToastLogger.init(this);
@@ -214,6 +213,9 @@ public class MainActivity extends BaseGameActivity implements
                 mCamera);
         opt.setNeedsMusic(true);
         opt.setNeedsSound(true);
+        opt.setUpdateThreadPriority(Config.isUrgentThreads()
+                ? android.os.Process.THREAD_PRIORITY_DISPLAY
+                : android.os.Process.THREAD_PRIORITY_DEFAULT);
         opt.setWakeLockOptions(WakeLockOptions.SCREEN_DIM);
         opt.getRenderOptions().disableExtensionVertexBufferObjects();
         opt.getTouchOptions().enableRunOnUpdateThread();
@@ -454,6 +456,10 @@ public class MainActivity extends BaseGameActivity implements
     @Override
     protected void onSetContentView() {
         this.mRenderSurfaceView = new RenderSurfaceView(this);
+        this.mRenderSurfaceView.setRenderThreadPriority(Config.isUrgentThreads()
+                ? android.os.Process.THREAD_PRIORITY_DISPLAY
+                : android.os.Process.THREAD_PRIORITY_DEFAULT);
+        this.mRenderSurfaceView.setUnbufferedTouchEnabled(Config.isUnbufferedTouch());
         this.mRenderSurfaceView.setEGLConfigChooser(8, 8, 8, 8, 24, 0);
         this.mRenderSurfaceView.getHolder().setFormat(PixelFormat.RGB_888);
         this.mRenderSurfaceView.setRenderer(this.mEngine);
@@ -1276,8 +1282,20 @@ public class MainActivity extends BaseGameActivity implements
         SongService.pauseOutput();
     }
 
+    public void applySustainedPerformanceMode(boolean enabled) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+            getWindow().setSustainedPerformanceMode(enabled);
+        }
+    }
+
+    public void applyUnbufferedTouchSettings(boolean enabled) {
+        if (mRenderSurfaceView != null) {
+            mRenderSurfaceView.setUnbufferedTouchEnabled(enabled);
+        }
+    }
+
     /**
-     * Applies frame pacing settings to the render surface and the update clock.
+     * Applies render pacing and the independent gameplay update rate.
      *
      * @param mode The frame limit mode to apply.
      */
@@ -1292,12 +1310,18 @@ public class MainActivity extends BaseGameActivity implements
      * @param vsync Whether vertical sync should pace rendering.
      */
     public void applyFrameLimiterSetting(FrameLimiterMode mode, boolean vsync) {
+        float renderFrameRate = mode == FrameLimiterMode.MatchRefreshRate
+                ? currentRefreshRate
+                : mode.getTargetFps();
+        renderFrameRate = Math.max(1f, Math.min(renderFrameRate, MAXIMUM_FRAME_RATE_HZ));
+
         if (mRenderSurfaceView != null) {
             mRenderSurfaceView.setVSyncEnabled(vsync);
             // With VSync off, presentation timestamps let the compositor drop queued frames instead of presenting
             // every rendered frame in order. With VSync on, keep automatic timestamps.
             mRenderSurfaceView.setPresentationTimeEnabled(!vsync);
             mRenderSurfaceView.setChoreographerPacingEnabled(false);
+            mRenderSurfaceView.setRenderFrameRateCapHz(renderFrameRate);
 
             // Only a change of pacing configuration invalidates the measurements.
             if ((appliedFrameLimiterMode != null && appliedFrameLimiterMode != mode) || this.vsyncEnabled != vsync) {
@@ -1309,17 +1333,13 @@ public class MainActivity extends BaseGameActivity implements
         }
 
         if (mEngine != null) {
-            mEngine.setReleaseUpdateAfterSwap(false);
+            mEngine.setReleaseUpdateAfterSwap(!Config.isSeparateLogicFromDrawing());
         }
 
-        // The clock is always capped. "Match refresh rate" follows the current display refresh.
-        float maximumUpdateHz = mode == FrameLimiterMode.MatchRefreshRate
-            ? Math.min(currentRefreshRate, MAXIMUM_UPDATE_HZ)
-            : Math.min(mode.getTargetFps(), MAXIMUM_UPDATE_HZ);
-
+        float logicUpdateRate = Math.min(Config.getLogicUpdateRate(), MAXIMUM_FRAME_RATE_HZ);
         if (mEngine instanceof UIEngine uiEngine) {
-            // The clock is read on the update thread, so change it there.
-            uiEngine.runOnUpdateThread(() -> uiEngine.getClock().setMaximumUpdateHz(maximumUpdateHz));
+            // Game logic has its own update cap, independent from the GL redraw cap above.
+            uiEngine.runOnUpdateThread(() -> uiEngine.getClock().setMaximumUpdateHz(logicUpdateRate));
         }
     }
 

@@ -59,6 +59,7 @@ class FPSCounter : UIText() {
     //region Display logic
 
     private var lastDisplayedFps = 0
+    private var lastDisplayedLogicRate = 0
     private var lastDisplayedFrameTime = 0f
 
     private var timeSinceLastUpdate = 0f
@@ -128,7 +129,8 @@ class FPSCounter : UIText() {
     }
 
     private fun updatePresentedFrameTracking() {
-        val shouldTrack = isVisible && Config.isVsyncEnabled()
+        // Track presented frames even when VSync is off so the FPS readout is not just the logic rate.
+        val shouldTrack = isVisible
 
         if (shouldTrack != isTrackingPresentedFrames) {
             isTrackingPresentedFrames = shouldTrack
@@ -203,6 +205,7 @@ class FPSCounter : UIText() {
         }
 
         val displayedFps = displayedFpsCount.roundToInt()
+        val displayedLogicRate = updateClock.framesPerSecond.roundToInt()
         val isHighPrecision = displayedFrameTime < 0.01f
         val displayedMs = displayedFrameTime * 1000
 
@@ -212,20 +215,24 @@ class FPSCounter : UIText() {
             displayedMs.roundToInt().toFloat()
         }
 
-        if (!hasSignificantChanges && displayedFps == lastDisplayedFps && roundedFrameTime == lastDisplayedFrameTime) {
+        if (!hasSignificantChanges && displayedFps == lastDisplayedFps &&
+            displayedLogicRate == lastDisplayedLogicRate && roundedFrameTime == lastDisplayedFrameTime
+        ) {
             return
         }
 
         timeSinceLastUpdate = 0f
         lastDisplayedFps = displayedFps
+        lastDisplayedLogicRate = displayedLogicRate
         lastDisplayedFrameTime = roundedFrameTime
 
         stringBuilder.setLength(0)
 
         formatter.format(
-            "%.${if (isHighPrecision) "1" else "0"}f ms | %d FPS",
+            "%.${if (isHighPrecision) "1" else "0"}f ms | %d FPS | %d Hz",
             displayedMs,
-            displayedFps
+            displayedFps,
+            displayedLogicRate
         )
 
         text = stringBuilder.toString()
@@ -236,11 +243,8 @@ class FPSCounter : UIText() {
     private fun updateAimFPS(): Boolean {
         val refreshRate = getGlobal().mainActivity.refreshRate
 
-        val newAimFPS = if (updateClock.throttling && updateClock.maximumUpdateHz > 0) {
-            min(updateClock.maximumUpdateHz, refreshRate)
-        } else {
-            refreshRate
-        }
+        val redrawCap = Config.getFrameLimiter().targetFps
+        val newAimFPS = if (redrawCap > 0) min(redrawCap.toFloat(), refreshRate) else refreshRate
 
         if (aimFPS != newAimFPS) {
             aimFPS = newAimFPS
@@ -283,6 +287,7 @@ class FPSCounter : UIText() {
         displayedFpsCount = 0f
         displayedFrameTime = 0f
         lastDisplayedFps = 0
+        lastDisplayedLogicRate = 0
         lastDisplayedFrameTime = 0f
         timeSinceLastUpdate = 0f
         isDisplayed = false

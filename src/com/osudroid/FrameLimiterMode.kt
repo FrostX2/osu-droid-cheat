@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.osudroid.resources.R
 
 /**
- * Frame pacing cap. VSync is configured separately.
+ * GL redraw cap. Gameplay logic updates are configured separately, and VSync is controlled independently.
  */
 enum class FrameLimiterMode(
     /**

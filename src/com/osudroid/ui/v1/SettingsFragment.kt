@@ -248,6 +248,7 @@ class SettingsFragment : SettingsFragment() {
 
         createSectionButton(Section.Gameplay)
         createSectionButton(Section.Graphics)
+        createSectionButton(Section.RenderOptimize)
         createSectionButton(Section.Audio)
 
         if (!Multiplayer.isMultiplayer) {
@@ -519,6 +520,7 @@ class SettingsFragment : SettingsFragment() {
 
         Section.General -> handleGeneralSectionPreferences()
         Section.Graphics -> handleGraphicsSectionPreferences()
+        Section.RenderOptimize -> handleRenderOptimizeSectionPreferences()
         Section.Gameplay -> handleGameplaySectionPreferences()
         Section.Audio -> handleAudioSectionPreferences()
         Section.Library -> handleLibrarySectionPreferences()
@@ -570,6 +572,18 @@ class SettingsFragment : SettingsFragment() {
     }
 
     private fun handleGeneralSectionPreferences() {
+        findPreference<InputPreference>("playerName")!!.apply {
+            setText(Config.getPlayerName())
+            setOnTextInputBind {
+                filters = arrayOf(android.text.InputFilter.LengthFilter(20))
+                inputType = android.text.InputType.TYPE_CLASS_TEXT
+            }
+            setOnPreferenceChangeListener { _, newValue ->
+                Config.setPlayerName(newValue as? String)
+                true
+            }
+        }
+
         findPreference<Preference>("arcLicenseStatus")!!.setOnPreferenceClickListener {
             ArcLicenseDialog().apply {
                 onLicenseChanged = { refreshArcLicensePreferences() }
@@ -724,29 +738,116 @@ class SettingsFragment : SettingsFragment() {
     }
 
 
-    private fun handleGraphicsSectionPreferences() {
+    private fun handleRenderOptimizeSectionPreferences() {
+        findPreference<Preference>("renderOptimizationDetails")!!.setOnPreferenceClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(string.opt_render_details_title)
+                .setMessage(string.opt_render_details_message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            true
+        }
+
+        findPreference<Preference>("restoreRenderOptimizationDefaults")!!.setOnPreferenceClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(string.opt_render_restore_confirm_title)
+                .setMessage(string.opt_render_restore_confirm_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val activity = requireActivity() as MainActivity
+                    val keys = arrayOf(
+                        "fps", "logicUpdateRate", "frameLimiter", "vsyncEnabled", "forceMaxRefreshRate",
+                        "separateLogicFromDrawing", "urgentThreads", "sustainedPerformance", "showcursor",
+                        "cursorSize", "highPrecisionInput", "unbufferedTouch", "refreshCursorBeforeDrawing",
+                        "particles", "dimHitObjects", "comboburst", "images", "animateFollowCircle",
+                        "animateComboText", "shakeIntensity", "snakingInSliders", "snakingOutSliders",
+                        "animateReverseArrows", "noChangeDimInBreaks", "bursts", "hitlighting"
+                    )
+                    val editor = PreferenceManager.getDefaultSharedPreferences(activity).edit()
+                    keys.forEach { editor.remove(it) }
+                    editor.apply()
+                    Config.loadConfig(activity)
+                    activity.applyFrameLimiterSetting(Config.getFrameLimiter())
+                    activity.applyRefreshRateSetting(Config.isForceMaxRefreshRate())
+                    activity.applySustainedPerformanceMode(Config.isSustainedPerformance())
+                    activity.applyUnbufferedTouchSettings(Config.isUnbufferedTouch())
+                    ToastLogger.showText(string.opt_render_restore_done, true)
+                    dismiss()
+                }
+                .show()
+            true
+        }
+
+        findPreference<SelectPreference>("logicUpdateRate")!!.apply {
+            options = mutableListOf(
+                Option("200 Hz", "200"),
+                Option("500 Hz", "500"),
+                Option("1000 Hz", "1000")
+            )
+            value = Config.getLogicUpdateRate().toString()
+            setOnPreferenceChangeListener { _, newValue ->
+                val rate = newValue.toString().toIntOrNull() ?: return@setOnPreferenceChangeListener false
+                Config.setLogicUpdateRate(rate)
+                (requireActivity() as MainActivity).applyFrameLimiterSetting(Config.getFrameLimiter())
+                true
+            }
+        }
+
         findPreference<SelectPreference>("frameLimiter")!!.apply {
-
-            options = FrameLimiterMode.entries.mapTo(ArrayList()) { Option(getString(it.nameResId), it.value.toString()) }
-
+            options = FrameLimiterMode.entries.mapTo(ArrayList()) {
+                Option(getString(it.nameResId), it.value.toString())
+            }
+            value = Config.getFrameLimiter().value.toString()
             setOnPreferenceChangeListener { _, newValue ->
                 val frameLimiter = FrameLimiterMode.parse(newValue.toString())
-
                 Config.setFrameLimiter(frameLimiter)
                 (requireActivity() as MainActivity).applyFrameLimiterSetting(frameLimiter)
                 true
             }
         }
 
-        findPreference<CheckBoxPreference>("vsyncEnabled")!!.apply {
+        findPreference<CheckBoxPreference>("fps")!!.setOnPreferenceChangeListener { _, newValue ->
+            Config.setShowFPS(newValue as Boolean)
+            true
+        }
+
+        findPreference<CheckBoxPreference>("vsyncEnabled")!!.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            Config.setVsyncEnabled(enabled)
+            (requireActivity() as MainActivity).applyFrameLimiterSetting(Config.getFrameLimiter(), enabled)
+            true
+        }
+
+        findPreference<CheckBoxPreference>("forceMaxRefreshRate")!!.apply {
+            isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
             setOnPreferenceChangeListener { _, newValue ->
-                val enabled = newValue as Boolean
-                Config.setVsyncEnabled(enabled)
-                (requireActivity() as MainActivity).applyFrameLimiterSetting(Config.getFrameLimiter(), enabled)
+                (requireActivity() as MainActivity).applyRefreshRateSetting(newValue as Boolean)
                 true
             }
         }
 
+        findPreference<CheckBoxPreference>("separateLogicFromDrawing")!!.setOnPreferenceChangeListener { _, newValue ->
+            Config.setSeparateLogicFromDrawing(newValue as Boolean)
+            (requireActivity() as MainActivity).applyFrameLimiterSetting(Config.getFrameLimiter())
+            true
+        }
+
+        findPreference<CheckBoxPreference>("sustainedPerformance")!!.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            Config.setSustainedPerformance(enabled)
+            (requireActivity() as MainActivity).applySustainedPerformanceMode(enabled)
+            true
+        }
+
+        findPreference<CheckBoxPreference>("unbufferedTouch")!!.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            Config.setUnbufferedTouch(enabled)
+            (requireActivity() as MainActivity).applyUnbufferedTouchSettings(enabled)
+            true
+        }
+    }
+
+    private fun handleGraphicsSectionPreferences() {
         findPreference<SelectPreference>("skinPath")!!.apply {
 
             options = createSkinOptions()
@@ -881,15 +982,6 @@ class SettingsFragment : SettingsFragment() {
 
 
     private fun handleAdvancedSectionPreferences() {
-        findPreference<CheckBoxPreference>("forceMaxRefreshRate")!!.apply {
-            isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-
-            setOnPreferenceChangeListener { _, newValue ->
-                (requireActivity() as MainActivity).applyRefreshRateSetting(newValue as Boolean)
-                true
-            }
-        }
-
         findPreference<InputPreference>("skinTopPath")!!.setOnPreferenceChangeListener { it, newValue ->
 
             it as InputPreference
@@ -1096,6 +1188,7 @@ class SettingsFragment : SettingsFragment() {
         General(R.xml.settings_general, "General", R.drawable.grid_view_24px),
         Gameplay(R.xml.settings_gameplay, "Gameplay", R.drawable.videogame_asset_24px),
         Graphics(R.xml.settings_graphics, "Graphics", R.drawable.display_settings_24px),
+        RenderOptimize(R.xml.settings_render_optimize, "Render optimization", R.drawable.display_settings_24px),
         Audio(R.xml.settings_audio, "Audio", R.drawable.headphones_24px),
         Library(R.xml.settings_library, "Library", R.drawable.library_music_24px),
         Input(R.xml.settings_input, "Input", R.drawable.trackpad_input_24px),

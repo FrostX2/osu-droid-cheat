@@ -31,6 +31,16 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/opt_category_player">
+
+        <com.reco1l.osu.ui.InputPreference
+            android:key="playerName"
+            android:summary="@string/opt_player_name_summary"
+            android:title="@string/opt_player_name_title"
+            app:layout="@layout/settings_preference_input_bottom" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory
         android:key="arcLicenseCategory"
         android:title="@string/opt_category_license">

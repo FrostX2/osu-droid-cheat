@@ -42,12 +42,17 @@ public class Config {
         skinPath,
         skinTopPath,
         scorePath,
+        playerName,
         onlineUsername,
         onlinePassword,
         onlineDeviceID;
 
     private static boolean DELETE_OSZ,
         SCAN_DOWNLOAD,
+        urgentThreads,
+        sustainedPerformance,
+        separateLogicFromDrawing,
+        unbufferedTouch,
         deleteUnimportedBeatmaps,
         showFirstApproachCircle,
         comboburst,
@@ -91,6 +96,7 @@ public class Config {
 
     private static int RES_WIDTH,
         RES_HEIGHT,
+        logicUpdateRate = 500,
         spinnerStyle,
         metronomeSwitch,
         backButtonPressTime;
@@ -183,6 +189,11 @@ public class Config {
         forceMaxRefreshRate = prefs.getBoolean("forceMaxRefreshRate", false);
         frameLimiter = FrameLimiterMode.parse(prefs.getString("frameLimiter", null));
         vsyncEnabled = prefs.getBoolean("vsyncEnabled", true);
+        logicUpdateRate = parseLogicUpdateRate(prefs.getString("logicUpdateRate", "500"));
+        urgentThreads = prefs.getBoolean("urgentThreads", false);
+        sustainedPerformance = prefs.getBoolean("sustainedPerformance", false);
+        separateLogicFromDrawing = prefs.getBoolean("separateLogicFromDrawing", true);
+        unbufferedTouch = prefs.getBoolean("unbufferedTouch", false);
 
         loadCheatConfig(prefs);
 
@@ -315,6 +326,7 @@ public class Config {
         final SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(context);
 
+        playerName = prefs.getString("playerName", "");
         onlineUsername = prefs.getString("onlineUsername", "");
         onlinePassword = prefs.getString("onlinePassword", "");
         stayOnline = false;
@@ -544,6 +556,20 @@ public class Config {
 
     public static void setShowCursor(final boolean showCursor) {
         Config.showCursor = showCursor;
+    }
+
+    /** Returns the local profile name used in new gameplay scores and replay metadata. */
+    public static String getPlayerName() {
+        return playerName != null && !playerName.trim().isEmpty()
+                ? playerName.trim()
+                : "Guest";
+    }
+
+    public static void setPlayerName(String playerName) {
+        Config.playerName = playerName == null ? "" : playerName.trim();
+        if (sharedPreferences != null) {
+            sharedPreferences.edit().putString("playerName", Config.playerName).apply();
+        }
     }
 
     public static String getOnlineUsername() {
@@ -864,6 +890,55 @@ public class Config {
         setString("frameLimiter", String.valueOf(frameLimiter.value));
     }
 
+    public static int getLogicUpdateRate() {
+        return logicUpdateRate;
+    }
+
+    public static void setLogicUpdateRate(int rate) {
+        logicUpdateRate = rate == 200 || rate == 500 || rate == 1000 ? rate : 500;
+        setString("logicUpdateRate", String.valueOf(logicUpdateRate));
+    }
+
+    private static int parseLogicUpdateRate(String value) {
+        try {
+            int rate = Integer.parseInt(value);
+            return rate == 200 || rate == 500 || rate == 1000 ? rate : 500;
+        } catch (NumberFormatException ignored) {
+            return 500;
+        }
+    }
+
+    public static boolean isUrgentThreads() {
+        return urgentThreads;
+    }
+
+    public static boolean isSustainedPerformance() {
+        return sustainedPerformance;
+    }
+
+    public static void setSustainedPerformance(boolean enabled) {
+        sustainedPerformance = enabled;
+        setBoolean("sustainedPerformance", enabled);
+    }
+
+    public static boolean isSeparateLogicFromDrawing() {
+        return separateLogicFromDrawing;
+    }
+
+    public static void setSeparateLogicFromDrawing(boolean enabled) {
+        separateLogicFromDrawing = enabled;
+        setBoolean("separateLogicFromDrawing", enabled);
+    }
+
+    public static boolean isUnbufferedTouch() {
+        return unbufferedTouch;
+    }
+
+    public static void setUnbufferedTouch(boolean enabled) {
+        unbufferedTouch = enabled;
+        setBoolean("unbufferedTouch", enabled);
+    }
+
     public static boolean isVsyncEnabled() {
         return vsyncEnabled;
     }
@@ -990,6 +1065,10 @@ public class Config {
 
     public static boolean isHighPrecisionInput() {
         return getBoolean("highPrecisionInput", false);
+    }
+
+    public static boolean isRefreshCursorBeforeDrawing() {
+        return getBoolean("refreshCursorBeforeDrawing", true);
     }
 
     // Shared Preferences

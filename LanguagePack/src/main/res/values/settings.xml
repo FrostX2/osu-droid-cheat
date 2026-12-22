@@ -18,6 +18,10 @@
     <string name="opt_loadavatar_title">Load Avatar</string>
     <string name="opt_loadavatar_summary">Load avatar in online leaderboard</string>
 
+    <string name="opt_category_player">Local Player</string>
+    <string name="opt_player_name_title">Player name</string>
+    <string name="opt_player_name_summary">Name saved with new local scores and replays. This is not an online account.</string>
+
     <string name="opt_global_beatmap_leaderboard_scoring_mode_title">Global beatmap leaderboard scoring mode</string>
     <string name="opt_global_beatmap_leaderboard_scoring_mode_summary">Choose the scoring mode for global beatmap leaderboards</string>
     <string-array name="global_beatmap_leaderboard_scoring_mode_names">
@@ -170,8 +174,8 @@
     <string name="opt_hide_replay_marquee_title">Hide replay marquee</string>
     <string name="opt_hide_replay_marquee_summary">Hide the scrolling text when watching replays</string>
 
-    <string name="opt_fps_title">FPS</string>
-    <string name="opt_fps_summary">Display (frames per second) during gameplay</string>
+    <string name="opt_fps_title">Performance diagnostics</string>
+    <string name="opt_fps_summary">Show frame time, presented FPS and measured logic updates per second during gameplay.</string>
 
     <string name="opt_display_score_statistics_title">Display score statistics</string>
     <string name="opt_display_score_statistics_summary">Displays score statistics (star rating, PP, and more) in result screen</string>
@@ -199,8 +203,8 @@
     <string name="opt_category_rendering">Rendering</string>
     <string name="opt_vsync_title">VSync</string>
     <string name="opt_vsync_summary">Sync rendering to the display. Turn off to reduce input latency at the cost of battery and heat.</string>
-    <string name="opt_frame_limiter_title">Frame limit</string>
-    <string name="opt_frame_limiter_summary">Maximum update rate. Match refresh rate follows your display refresh rate.</string>
+    <string name="opt_frame_limiter_title">Redraw frame cap</string>
+    <string name="opt_frame_limiter_summary">Caps GL redraws independently from the gameplay logic update rate. Match refresh rate follows your display.</string>
     <string name="opt_frame_limiter_match_refresh_rate">Match refresh rate</string>
     <string name="opt_frame_limiter_60fps">60 FPS</string>
     <string name="opt_frame_limiter_90fps">90 FPS</string>
@@ -211,6 +215,57 @@
     <string name="opt_frame_limiter_360fps">360 FPS</string>
     <string name="opt_frame_limiter_500fps">500 FPS</string>
     <string name="opt_frame_limiter_1000fps">1000 FPS</string>
+
+    <string name="opt_render_quick_setup">Quick setup</string>
+    <string name="opt_render_details_title">Settings in detail</string>
+    <string name="opt_render_details_summary">Review the gains and trade-offs for render settings.</string>
+    <string name="opt_render_restore_title">Restore defaults</string>
+    <string name="opt_render_restore_summary">Reset Render optimization settings to their defaults.</string>
+    <string name="opt_render_restore_confirm_title">Restore render defaults?</string>
+    <string name="opt_render_restore_confirm_message">This resets frame pacing, logic rate, cursor, input and render-effect preferences.</string>
+    <string name="opt_render_restore_done">Render optimization defaults restored.</string>
+    <string name="opt_render_details_message">Higher logic rates can make input feel more responsive but use more CPU and battery. Separate logic from drawing allows updates between redraws. VSync can reduce tearing; disabling it may increase heat and power use. Aggressive thread priority and sustained performance can affect other apps or device temperature. Raw cursor refresh changes display placement only, not hit detection.</string>
+    <string name="opt_render_category_frame_rate">Frame rate</string>
+    <string name="opt_render_category_scheduling">Scheduling</string>
+    <string name="opt_render_category_visuals">Visual optimizations</string>
+    <string name="opt_render_category_backend">Renderer backend</string>
+    <string name="opt_render_frame_cap_title">Redraw frame cap</string>
+    <string name="opt_render_frame_cap_summary">Limit how often the GLES surface redraws, separately from game logic updates.</string>
+    <string name="opt_logic_update_rate_title">Logic update rate</string>
+    <string name="opt_logic_update_rate_summary">Maximum gameplay update frequency. Higher rates may increase CPU and battery use. Default: 500 Hz.</string>
+    <string name="opt_separate_logic_title">Separate logic from drawing</string>
+    <string name="opt_separate_logic_summary">Let gameplay updates run independently from GL redraws. May improve responsiveness but uses more power; disable to synchronize updates after drawing.</string>
+    <string name="opt_urgent_threads_title">Urgent threads (aggressive)</string>
+    <string name="opt_urgent_threads_summary">Raises the game update and GL render thread priorities. Background apps may slow down; some devices may be unstable. Restart the app to apply.</string>
+    <string name="opt_sustained_performance_title">Sustained performance (aggressive)</string>
+    <string name="opt_sustained_performance_summary">Requests steadier CPU/GPU clocks where supported; may increase heat and power use and can lower peak speed.</string>
+    <string name="opt_unbuffered_touch_title">Unbuffered touch</string>
+    <string name="opt_unbuffered_touch_summary">Request earlier delivery of touch events to reduce input latency, at a small battery cost.</string>
+    <string name="opt_refresh_cursor_before_draw_title">Refresh cursor before drawing</string>
+    <string name="opt_refresh_cursor_before_draw_summary">Use the latest raw touch coordinate on the GLES render thread for display-only cursor placement. Does not change hit detection; applies when entering a map.</string>
+    <string name="opt_vulkan_backend_title">Render backend: GLES (active)</string>
+    <string name="opt_vulkan_backend_summary">This app submits GLES calls. A device or system layer may translate them to Vulkan; there is no app-level Vulkan backend selector here.</string>
+    <string name="opt_vulkan_lab_options_title">Vulkan Lab options</string>
+    <string name="opt_vulkan_lab_options_summary">These options require a Vulkan backend that this app does not expose; the device may still translate GLES through its system driver.</string>
+    <string name="opt_render_pipeline_title">Rendering pipeline</string>
+    <string name="opt_vulkan_preview_title">Vulkan preview</string>
+    <string name="opt_vulkan_performance_log_title">Vulkan performance log</string>
+    <string name="opt_share_performance_log_title">Share performance log</string>
+    <string name="opt_export_diagnostics_title">Export full diagnostics (JSON)</string>
+    <string name="opt_vulkan_frame_cap_title">Vulkan frame cap</string>
+    <string name="opt_vulkan_feature_unavailable">Unavailable in this GLES-based app build.</string>
+    <string name="opt_render_resolution_title">Render resolution</string>
+    <string name="opt_render_resolution_unavailable">Render-resolution scaling is not implemented in this renderer.</string>
+    <string name="opt_cursor_prediction_title">Cursor prediction</string>
+    <string name="opt_cursor_prediction_unavailable">Predictive cursor movement is not implemented; raw cursor refresh before drawing is available above.</string>
+    <string name="opt_stage_profiling_title">Stage profiling</string>
+    <string name="opt_stage_profiling_unavailable">Per-stage renderer profiling is not available in this build. Use the FPS/logic diagnostics above.</string>
+    <string name="opt_low_memory_title">Low-memory renderer mode</string>
+    <string name="opt_low_memory_unavailable">Backend-specific low-memory rendering is not implemented in this build.</string>
+    <string name="opt_batch_circle_title">Batch circle drawing</string>
+    <string name="opt_batch_circle_unavailable">The current GLES renderer does not expose circle batching as a setting.</string>
+    <string name="opt_slider_depth_title">Slider depth optimization</string>
+    <string name="opt_slider_depth_unavailable">The current GLES renderer does not expose this depth-buffer optimization.</string>
 
     <!-- Cursor -->
     <string name="opt_category_cursor">Cursor</string>
