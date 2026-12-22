@@ -589,7 +589,7 @@ class SettingsFragment : SettingsFragment() {
         findPreference<CheckBoxPreference>("cheatFloatingMenu")!!.apply {
             setOnPreferenceChangeListener { _, newValue ->
                 if (!LicenseManager.isLicensed(requireContext())) {
-                    ToastLogger.showText(string.opt_license_no_key_toast, true)
+                    ToastLogger.showText(string.arc_license_no_key_toast, true)
                     false
                 } else if (newValue == true && !Settings.canDrawOverlays(requireContext())) {
                     ToastLogger.showText(string.opt_cheat_overlay_permission_needed, true)

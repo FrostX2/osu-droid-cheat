@@ -38,6 +38,7 @@
     </LinearLayout>
 
     <SeekBar
+        android:id="@+id/seekbar"
         style="@style/settings_row_seekbar"
         android:layout_marginHorizontal="2dp"
         tools:progress="50" />

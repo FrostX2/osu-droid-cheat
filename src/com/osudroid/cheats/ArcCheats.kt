@@ -51,7 +51,9 @@ object ArcCheats {
 
         if (Config.isCheatTimewarpEnabled()) {
             // Timewarp overrides the track rate without changing the user's selected rate mods.
-            mods.values().removeIf { it is IModApplicableToTrackRate }
+            mods.entries
+                .filter { (_, mod) -> mod is IModApplicableToTrackRate }
+                .forEach { (key, _) -> mods.remove(key) }
 
             val timewarp = Config.getCheatTimewarp()
             if (timewarp > 0f && abs(timewarp - 1f) > 0.0001f) {
