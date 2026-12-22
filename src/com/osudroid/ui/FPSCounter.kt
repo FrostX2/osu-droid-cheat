@@ -229,7 +229,7 @@ class FPSCounter : UIText() {
         stringBuilder.setLength(0)
 
         formatter.format(
-            "%.${if (isHighPrecision) "1" else "0"}f ms | %d FPS | %d Hz",
+            "%.${if (isHighPrecision) "1" else "0"}fms|%dfps|%dups",
             displayedMs,
             displayedFps,
             displayedLogicRate
