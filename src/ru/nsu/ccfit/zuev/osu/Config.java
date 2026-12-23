@@ -955,7 +955,7 @@ public class Config {
 
     private static void loadCheatConfig(final SharedPreferences prefs) {
         cheatAimAssist = prefs.getString("cheatAimAssist", "off");
-        cheatAimCorrectionStrength = clamp(prefs.getInt("cheatAimCorrectionStrength", 0) / 100f, 0f, 1f);
+        cheatAimCorrectionStrength = parseCheatAimCorrectionStrength(prefs);
         cheatRelaxHack = prefs.getBoolean("cheatRelaxHack", false);
         cheatHdRemover = prefs.getBoolean("cheatHdRemover", false);
         cheatFlRemover = prefs.getBoolean("cheatFlRemover", false);
@@ -965,6 +965,41 @@ public class Config {
         cheatArChanger = clamp(prefs.getInt("cheatArChangerValue", 500) / 100f, 0f, 12.5f);
         cheatCsChangerEnabled = prefs.getBoolean("cheatCsChangerEnabled", false);
         cheatCsChanger = clamp(prefs.getInt("cheatCsChangerValue", 400) / 100f, 0f, 15f);
+    }
+
+    /**
+     * Reads the aim correction strength from the preference storage.
+     *
+     * The preference is an integer percentage (0-100) backed by a seek bar. Older builds that
+     * briefly used a string-backed select preference are migrated in place to the integer
+     * representation so existing user settings are preserved.
+     */
+    static float parseCheatAimCorrectionStrength(final SharedPreferences prefs) {
+        final Object raw = prefs.getAll().get("cheatAimCorrectionStrength");
+
+        if (raw instanceof Number) {
+            final int percent = Math.max(0, Math.min(100, ((Number) raw).intValue()));
+            if (!(raw instanceof Integer)) {
+                prefs.edit().putInt("cheatAimCorrectionStrength", percent).apply();
+            }
+            return percent / 100f;
+        }
+
+        if (raw instanceof String) {
+            final String value = ((String) raw).trim();
+            int percent = 0;
+            if (!value.isEmpty() && !"off".equalsIgnoreCase(value)) {
+                try {
+                    percent = Math.max(0, Math.min(100, Integer.parseInt(value)));
+                } catch (NumberFormatException ignored) {
+                    percent = 0;
+                }
+            }
+            prefs.edit().putInt("cheatAimCorrectionStrength", percent).apply();
+            return percent / 100f;
+        }
+
+        return 0f;
     }
 
     public static String getCheatAimAssist() {

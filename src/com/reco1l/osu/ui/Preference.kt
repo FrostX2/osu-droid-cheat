@@ -92,7 +92,23 @@ open class SelectPreference(context: Context, attrs: AttributeSet?, defStyleAttr
     override fun onGetDefaultValue(a: TypedArray, index: Int) = a.getString(index)
 
     override fun onSetInitialValue(defaultValue: Any?) {
-        value = getPersistedString(defaultValue as String?)
+        val fallback = defaultValue as? String
+        val persisted = try {
+            getPersistedString(fallback)
+        } catch (e: ClassCastException) {
+            // Migrate legacy values of a different SharedPreferences type instead of crashing.
+            val raw = preferenceManager?.sharedPreferences?.all?.get(key)
+            val migrated = when (raw) {
+                is String -> raw
+                is Number, is Boolean -> raw.toString()
+                else -> fallback
+            }
+            if (migrated != null && isPersistent) {
+                persistString(migrated)
+            }
+            migrated
+        }
+        value = persisted
     }
 
 

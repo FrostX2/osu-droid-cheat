@@ -121,14 +121,15 @@
             android:title="@string/opt_cheat_relax_hack_title"
             app:layout="@layout/settings_preference_checkbox" />
 
-        <com.reco1l.osu.ui.SelectPreference
-            android:defaultValue="-10"
-            android:entries="@array/cheat_aim_correction_names"
-            android:entryValues="@array/cheat_aim_correction_values"
+        <com.osudroid.ui.ArcCheatSeekBarPreference
+            android:defaultValue="0"
             android:key="cheatAimCorrectionStrength"
+            android:max="100"
             android:summary="@string/opt_cheat_aim_correction_summary"
             android:title="@string/opt_cheat_aim_correction_title"
-            app:layout="@layout/settings_preference_bottom" />
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:layout="@layout/settings_preference_seekbar" />
 
         <CheckBoxPreference
             android:defaultValue="false"
@@ -137,7 +138,7 @@
             android:title="@string/opt_cheat_timewarp_toggle_title"
             app:layout="@layout/settings_preference_checkbox" />
 
-        <com.reco1l.osu.ui.SeekBarPreference
+        <com.osudroid.ui.ArcCheatSeekBarPreference
             android:defaultValue="100"
             android:key="cheatTimewarpValue"
             android:max="300"
@@ -147,7 +148,7 @@
             app:showSeekBarValue="true"
             app:layout="@layout/settings_preference_seekbar" />
 
-        <com.reco1l.osu.ui.SeekBarPreference
+        <com.osudroid.ui.ArcCheatSeekBarPreference
             android:defaultValue="1250"
             android:key="cheatArChangerValue"
             android:max="1250"
@@ -164,7 +165,7 @@
             android:title="@string/opt_cheat_ar_toggle_title"
             app:layout="@layout/settings_preference_checkbox" />
 
-        <com.reco1l.osu.ui.SeekBarPreference
+        <com.osudroid.ui.ArcCheatSeekBarPreference
             android:defaultValue="1500"
             android:key="cheatCsChangerValue"
             android:max="1500"
