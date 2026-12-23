@@ -43,7 +43,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
     private lateinit var favoritesOnly: CheckBox
     private lateinit var favoriteFolder: Button
     private lateinit var sortButton: Button
-    private lateinit var updater: Updater? = null
+    private var updater: Updater? = null
 
     init {
         isDismissOnBackgroundClick = true
