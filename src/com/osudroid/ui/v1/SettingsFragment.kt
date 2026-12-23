@@ -513,7 +513,6 @@ class SettingsFragment : SettingsFragment() {
      */
     private fun bindSection(section: Section) = when (section) {
 
-        Section.General -> handleGeneralSectionPreferences()
         Section.Graphics -> handleGraphicsSectionPreferences()
         Section.RenderOptimize -> handleRenderOptimizeSectionPreferences()
         Section.Gameplay -> handleGameplaySectionPreferences()
@@ -549,7 +548,6 @@ class SettingsFragment : SettingsFragment() {
     }
 
 
-    private fun handleGeneralSectionPreferences() {
         findPreference<InputPreference>("playerName")!!.apply {
             setText(Config.getPlayerName())
             setOnTextInputBind {
