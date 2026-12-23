@@ -548,7 +548,6 @@ class SettingsFragment : SettingsFragment() {
     }
 
 
-        findPreference<InputPreference>("playerName")!!.apply {
             setText(Config.getPlayerName())
             setOnTextInputBind {
                 filters = arrayOf(android.text.InputFilter.LengthFilter(20))
