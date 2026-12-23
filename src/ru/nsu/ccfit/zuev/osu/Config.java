@@ -979,7 +979,7 @@ public class Config {
 
         if (raw instanceof Number) {
             final int percent = Math.max(0, Math.min(100, ((Number) raw).intValue()));
-            if (!(raw instanceof Integer)) {
+            if (!(raw instanceof Integer) || ((Integer) raw).intValue() != percent) {
                 prefs.edit().putInt("cheatAimCorrectionStrength", percent).apply();
             }
             return percent / 100f;

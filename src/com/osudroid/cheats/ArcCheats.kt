@@ -77,6 +77,11 @@ object ArcCheats {
             return
         }
 
+        // Each press starts a fresh smoothed response, even if the previous stroke ended without an UP event.
+        if (event.isActionDown) {
+            aimSmoothing.remove(cursorId)
+        }
+
         val state = aimSmoothing.getOrPut(cursorId) { AimSmoothingState(mode) }
         if (state.mode != mode) {
             state.mode = mode
@@ -111,7 +116,8 @@ object ArcCheats {
         state.lastEventTime = event.systemTime
 
         // Smooth the assistance offset rather than snapping the input to the target.
-        val smoothing = (1f - exp(-elapsedMillis / AIM_SMOOTHING_MILLIS)).coerceIn(0f, 1f)
+        val smoothing = (1f - exp(-elapsedMillis / AIM_SMOOTHING_MILLIS))
+            .coerceIn(0f, AIM_SMOOTHING_MAX_STEP)
         state.offsetX += (desiredOffsetX - state.offsetX) * smoothing
         state.offsetY += (desiredOffsetY - state.offsetY) * smoothing
 
@@ -136,7 +142,6 @@ object ArcCheats {
         "v1" -> 0.12f
         "v2" -> 0.26f
         "v3" -> 0.42f
-        "silent" -> 0.035f
         else -> 0f
     }
 
@@ -145,11 +150,11 @@ object ArcCheats {
         "v1" -> max(radius * 2.5f, 80f)
         "v2" -> max(radius * 3.5f, 120f)
         "v3" -> max(radius * 5f, 180f)
-        "silent" -> max(radius * 0.9f, 48f)
         else -> 0f
     }
 
     private const val AIM_SMOOTHING_MILLIS = 42f
+    private const val AIM_SMOOTHING_MAX_STEP = 0.35f
 }
 
 /** Internal time override stored only in the gameplay-effective mod set. */
