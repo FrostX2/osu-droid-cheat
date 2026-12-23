@@ -68,6 +68,86 @@
         <item>v3</item>
         <item>silent</item>
     </string-array>
+    <!-- AR Changer values -->
+    <string-array name="cheat_ar_names">
+        <item>Off</item>
+        <item>AR 5</item>
+        <item>AR 6</item>
+        <item>AR 7</item>
+        <item>AR 8</item>
+        <item>AR 9</item>
+        <item>AR 10</item>
+        <item>AR 11</item>
+        <item>AR 12</item>
+        <item>AR 13</item>
+        <item>AR 14</item>
+        <item>AR 15</item>
+    </string-array>
+    <string-array name="cheat_ar_values">
+        <item>off</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+    </string-array>
+    <!-- CS Changer values -->
+    <string-array name="cheat_cs_names">
+        <item>Off</item>
+        <item>CS 3</item>
+        <item>CS 4</item>
+        <item>CS 5</item>
+        <item>CS 6</item>
+        <item>CS 7</item>
+        <item>CS 8</item>
+        <item>CS 9</item>
+        <item>CS 10</item>
+        <item>CS 11</item>
+        <item>CS 12</item>
+        <item>CS 13</item>
+        <item>CS 14</item>
+        <item>CS 15</item>
+    </string-array>
+    <string-array name="cheat_cs_values">
+        <item>off</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+    </string-array>
+    
+    <!-- Aim correction strength values -->
+    <string-array name="cheat_aim_correction_names">
+        <item>Off</item>
+        <item>25%</item>
+        <item>50%</item>
+        <item>75%</item>
+        <item>100%</item>
+    </string-array>
+    <string-array name="cheat_aim_correction_values">
+        <item>off</item>
+        <item>25</item>
+        <item>50</item>
+        <item>75</item>
+        <item>100</item>
+    </string-array>
+
+
 
     <string name="opt_cheat_aim_correction_title">Aim Correction</string>
     <string name="opt_cheat_aim_correction_summary">Pulls your input toward the hit object center when close. 0% disables it.</string>

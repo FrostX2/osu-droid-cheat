@@ -43,30 +43,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
     private lateinit var favoritesOnly: CheckBox
     private lateinit var favoriteFolder: Button
     private lateinit var sortButton: Button
-    private lateinit var cheatPanel: LinearLayout
-    private lateinit var cheatButton: Button
-    private lateinit var cheatAimModeButton: Button
-    private lateinit var cheatAimCorrectionStrength: SeekBar
-    private lateinit var cheatAimCorrectionValue: TextView
-    private lateinit var cheatRelaxHack: CheckBox
-    private lateinit var cheatTimewarpEnabled: CheckBox
-    private lateinit var cheatTimewarpValue: SeekBar
-    private lateinit var cheatTimewarpValueText: TextView
-    private lateinit var cheatTimewarpContainer: LinearLayout
-    private lateinit var cheatArChangerEnabled: CheckBox
-    private lateinit var cheatArChangerValue: SeekBar
-    private lateinit var cheatArChangerValueText: TextView
-    private lateinit var cheatArChangerContainer: LinearLayout
-    private lateinit var cheatCsChangerEnabled: CheckBox
-    private lateinit var cheatCsChangerValue: SeekBar
-    private lateinit var cheatCsChangerValueText: TextView
-    private lateinit var cheatCsChangerContainer: LinearLayout
-    private lateinit var cheatHdRemover: CheckBox
-    private lateinit var cheatFlRemover: CheckBox
-    private val aimModeNames = arrayOf("Off", "Aim Correction", "Maple Aim V1", "Maple Aim V2", "Maple Aim V3", "Silent Aim")
-    private val aimModeValues = arrayOf("off", "correction", "v1", "v2", "v3", "silent")
-    private var aimModeIndex = 0
-    private var updater: Updater? = null
+    private lateinit var updater: Updater? = null
 
     init {
         isDismissOnBackgroundClick = true
@@ -243,135 +220,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
             } else {
                 difficultyAlgorithmButton.text = "osu!standard"
             }
-
-            // Cheat panel setup
-            cheatPanel = findViewById(R.id.cheat_panel)!!
-            cheatButton = findViewById(R.id.cheat_button)!!
-            cheatAimModeButton = findViewById(R.id.cheat_aim_mode_button)!!
-            cheatAimCorrectionStrength = findViewById(R.id.cheat_aim_correction_strength)!!
-            cheatAimCorrectionValue = findViewById(R.id.cheat_aim_correction_value)!!
-            cheatRelaxHack = findViewById(R.id.cheat_relax_hack)!!
-            cheatTimewarpEnabled = findViewById(R.id.cheat_timewarp_enabled)!!
-            cheatTimewarpValue = findViewById(R.id.cheat_timewarp_value)!!
-            cheatTimewarpValueText = findViewById(R.id.cheat_timewarp_value_text)!!
-            cheatTimewarpContainer = findViewById(R.id.cheat_timewarp_container)!!
-            cheatArChangerEnabled = findViewById(R.id.cheat_ar_changer_enabled)!!
-            cheatArChangerValue = findViewById(R.id.cheat_ar_changer_value)!!
-            cheatArChangerValueText = findViewById(R.id.cheat_ar_changer_value_text)!!
-            cheatArChangerContainer = findViewById(R.id.cheat_ar_changer_container)!!
-            cheatCsChangerEnabled = findViewById(R.id.cheat_cs_changer_enabled)!!
-            cheatCsChangerValue = findViewById(R.id.cheat_cs_changer_value)!!
-            cheatCsChangerValueText = findViewById(R.id.cheat_cs_changer_value_text)!!
-            cheatCsChangerContainer = findViewById(R.id.cheat_cs_changer_container)!!
-            cheatHdRemover = findViewById(R.id.cheat_hd_remover)!!
-            cheatFlRemover = findViewById(R.id.cheat_fl_remover)!!
-
-
-            // Cheat button toggles panel visibility
-            cheatButton.setOnClickListener {
-                cheatPanel.visibility = if (cheatPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            }
-
-            // Aim mode cycling
-            cheatAimModeButton.setOnClickListener {
-                aimModeIndex = (aimModeIndex + 1) % aimModeNames.size
-                cheatAimModeButton.text = aimModeNames[aimModeIndex]
-                saveCheatString("cheatAimAssist", aimModeValues[aimModeIndex])
-            }
-
-            // Initial aim mode state
-            val savedMode = Config.getCheatAimAssist()
-            aimModeIndex = aimModeValues.indexOf(savedMode).takeIf { it >= 0 } ?: 0
-            cheatAimModeButton.text = aimModeNames[aimModeIndex]
-
-            // Aim correction strength seekbar
-            cheatAimCorrectionStrength.progress = (Config.getCheatAimCorrectionStrength() * 100).toInt()
-            cheatAimCorrectionStrength.setOnSeekBarChangeListener { _, pos ->
-                saveCheatInt("cheatAimCorrectionStrength", pos)
-            }
-            cheatAimCorrectionValue.text = "${Config.getCheatAimCorrectionStrength() * 100}%"
-
-            // Relax hack
-            cheatRelaxHack.isChecked = Config.isCheatRelaxHack()
-            cheatRelaxHack.setOnCheckedChangeListener { _, isChecked ->
-                saveCheatBoolean("cheatRelaxHack", isChecked)
-            }
-
-            // Timewarp
-            cheatTimewarpEnabled.isChecked = Config.isCheatTimewarpEnabled()
-            cheatTimewarpValue.progress = ((Config.getCheatTimewarp() * 100).coerceAtLeast(50)).toInt()
-            cheatTimewarpValue.setOnSeekBarChangeListener { _, pos ->
-                saveCheatInt("cheatTimewarpValue", (Config.getCheatTimewarp() * 100).coerceAtLeast(50))
-            }
-            cheatTimewarpValueText.text = "%.2fx".format(Config.getCheatTimewarp())
-            cheatTimewarpContainer.visibility = if (cheatTimewarpEnabled.isChecked) View.VISIBLE else View.GONE
-
-            // Timewarp checkbox toggles container and saves preference
-            cheatTimewarpEnabled.setOnCheckedChangeListener { _, isChecked ->
-                saveCheatBoolean("cheatTimewarpEnabled", isChecked)
-                cheatTimewarpContainer.visibility = if (isChecked) View.VISIBLE else View.GONE
-            }
-
-            // AR Changer
-            cheatArChangerEnabled.isChecked = Config.isCheatArChangerEnabled()
-            cheatArChangerValue.progress = (Config.getCheatArChanger() * 100).toInt()
-            cheatArChangerValue.setOnSeekBarChangeListener { _, pos ->
-                saveCheatInt("cheatArChangerValue", (Config.getCheatArChanger() * 100))
-            }
-            cheatArChangerValueText.text = "%.2f".format(Config.getCheatArChanger())
-            cheatArChangerContainer.visibility = if (cheatArChangerEnabled.isChecked) View.VISIBLE else View.GONE
-
-            // AR Changer checkbox toggles container and saves preference
-            cheatArChangerEnabled.setOnCheckedChangeListener { _, isChecked ->
-                saveCheatBoolean("cheatArChangerEnabled", isChecked)
-                cheatArChangerContainer.visibility = if (isChecked) View.VISIBLE else View.GONE
-            }
-
-            // CS Changer
-            cheatCsChangerEnabled.isChecked = Config.isCheatCsChangerEnabled()
-            cheatCsChangerValue.progress = (Config.getCheatCsChanger() * 100).toInt()
-            cheatCsChangerValue.setOnSeekBarChangeListener { _, pos ->
-                saveCheatInt("cheatCsChangerValue", (Config.getCheatCsChanger() * 100))
-            }
-            cheatCsChangerValueText.text = "%.2f".format(Config.getCheatCsChanger())
-            cheatCsChangerContainer.visibility = if (cheatCsChangerEnabled.isChecked) View.VISIBLE else View.GONE
-
-            // CS Changer checkbox toggles container and saves preference
-            cheatCsChangerEnabled.setOnCheckedChangeListener { _, isChecked ->
-                saveCheatBoolean("cheatCsChangerEnabled", isChecked)
-                cheatCsChangerContainer.visibility = if (isChecked) View.VISIBLE else View.GONE
-            }
-
-            // HD Remover
-            cheatHdRemover.isChecked = Config.isCheatHdRemover()
-            cheatHdRemover.setOnCheckedChangeListener { _, isChecked ->
-                saveCheatBoolean("cheatHdRemover", isChecked)
-            }
-
-            // FL Remover
-            cheatFlRemover.isChecked = Config.isCheatFlRemover()
-            cheatFlRemover.setOnCheckedChangeListener { _, isChecked ->
-                saveCheatBoolean("cheatFlRemover", isChecked)
-            }
         }
-    }
-
-    private fun saveCheatString(key: String, value: String) {
-        val editor = PreferenceManager.getDefaultSharedPreferences(context!!).edit()
-        editor.putString(key, value).apply()
-        Config.reloadCheatConfig(context)
-    }
-
-    private fun saveCheatInt(key: String, value: Int) {
-        val editor = PreferenceManager.getDefaultSharedPreferences(context!!).edit()
-        editor.putInt(key, value).apply()
-        Config.reloadCheatConfig(context)
-    }
-
-    private fun saveCheatBoolean(key: String, value: Boolean) {
-        val editor = PreferenceManager.getDefaultSharedPreferences(context!!).edit()
-        editor.putBoolean(key, value).apply()
-        Config.reloadCheatConfig(context)
     }
 
     private fun playOnLoadAnim() {
@@ -398,7 +247,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
             .setDuration(300)
             .start()
 
-        playBackgroundHideInAnim(150)
+
     }
 
     private fun playEndAnim(action: () -> Unit) {
@@ -428,7 +277,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
                     }
                 )
                 .start()
-            playBackgroundHideOutAnim(150)
+            playBackgroundHideInAnim(150)
         } else {
             action()
         }

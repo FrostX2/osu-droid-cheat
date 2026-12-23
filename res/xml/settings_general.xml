@@ -103,4 +103,98 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:key="cheatOptions" android:title="@string/opt_category_cheats">
+
+        <com.reco1l.osu.ui.SelectPreference
+            android:defaultValue="off"
+            android:entries="@array/cheat_aim_assist_names"
+            android:entryValues="@array/cheat_aim_assist_values"
+            android:key="cheatAimAssist"
+            android:summary="@string/opt_cheat_aim_assist_summary"
+            android:title="@string/opt_cheat_aim_assist_title"
+            app:layout="@layout/settings_preference_bottom" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatRelaxHack"
+            android:summary="@string/opt_cheat_relax_hack_summary"
+            android:title="@string/opt_cheat_relax_hack_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <com.reco1l.osu.ui.SelectPreference
+            android:defaultValue="-10"
+            android:entries="@array/cheat_aim_correction_names"
+            android:entryValues="@array/cheat_aim_correction_values"
+            android:key="cheatAimCorrectionStrength"
+            android:summary="@string/opt_cheat_aim_correction_summary"
+            android:title="@string/opt_cheat_aim_correction_title"
+            app:layout="@layout/settings_preference_bottom" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatTimewarpEnabled"
+            android:summary="@string/opt_cheat_timewarp_summary"
+            android:title="@string/opt_cheat_timewarp_toggle_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <com.reco1l.osu.ui.SeekBarPreference
+            android:defaultValue="100"
+            android:key="cheatTimewarpValue"
+            android:max="300"
+            android:summary="@string/opt_cheat_timewarp_value_title"
+            android:title="@string/opt_cheat_timewarp_value_title"
+            app:min="50"
+            app:showSeekBarValue="true"
+            app:layout="@layout/settings_preference_seekbar" />
+
+        <com.reco1l.osu.ui.SeekBarPreference
+            android:defaultValue="1250"
+            android:key="cheatArChangerValue"
+            android:max="1250"
+            android:summary="@string/opt_cheat_ar_value_title"
+            android:title="@string/opt_cheat_ar_value_title"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:layout="@layout/settings_preference_seekbar" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatArChangerEnabled"
+            android:summary="@string/opt_cheat_ar_summary"
+            android:title="@string/opt_cheat_ar_toggle_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <com.reco1l.osu.ui.SeekBarPreference
+            android:defaultValue="1500"
+            android:key="cheatCsChangerValue"
+            android:max="1500"
+            android:summary="@string/opt_cheat_cs_value_title"
+            android:title="@string/opt_cheat_cs_value_title"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:layout="@layout/settings_preference_seekbar" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatCsChangerEnabled"
+            android:summary="@string/opt_cheat_cs_summary"
+            android:title="@string/opt_cheat_cs_toggle_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatHdRemover"
+            android:summary="@string/opt_cheat_hd_remover_summary"
+            android:title="@string/opt_cheat_hd_remover_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="cheatFlRemover"
+            android:summary="@string/opt_cheat_fl_remover_summary"
+            android:title="@string/opt_cheat_fl_remover_title"
+            app:layout="@layout/settings_preference_checkbox" />
+
+    </PreferenceCategory>
+
 </androidx.preference.PreferenceScreen>
