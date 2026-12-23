@@ -274,14 +274,12 @@ public class GameplaySpinner extends GameObject {
             return;
         }
 
-        boolean autoSpin = autoPlay || (GameHelper.isRelax() && replayObjectData == null);
-
         if (!startHit) {
             listener.onSpinnerStart(id);
             startHit = true;
 
             // Fast-forward rotation state when spawned mid-spinner after a seek in Autoplay.
-            if (autoSpin && passedTime > 0) {
+            if (autoPlay && passedTime > 0) {
                 applySeekRotations();
 
                 if (clear) {
@@ -303,7 +301,7 @@ public class GameplaySpinner extends GameObject {
             var latestEvent = cursor.getLatestEvent();
 
             if (mouse == null) {
-                if (autoSpin) {
+                if (autoPlay) {
                     mouse = position;
                 } else {
                     if (latestEvent != null && !latestEvent.isActionUp()) {
@@ -315,7 +313,7 @@ public class GameplaySpinner extends GameObject {
                 currMouse.set(mouse.x - position.x, mouse.y - position.y);
             }
 
-            if (oldMouse == null || (!autoSpin && latestEvent != null && latestEvent.isActionDown())) {
+            if (oldMouse == null || (!autoPlay && latestEvent != null && latestEvent.isActionDown())) {
                 if (oldMouse == null) {
                     oldMouse = new PointF();
                 }
@@ -334,7 +332,7 @@ public class GameplaySpinner extends GameObject {
             if (Math.abs(len1) < 0.0001f || Math.abs(len2) < 0.0001f)
                 dfill = 0;
 
-            if (autoSpin) {
+            if (autoPlay) {
                 dfill = 5 * 4 * dt;
                 circle.setRotation((rotations + dfill / 4f) * 360);
                 //auto时，FL光圈绕中心旋转

@@ -1,5 +1,7 @@
 package com.osudroid.ui
 
+import ru.nsu.ccfit.zuev.osu.Config
+
 /**
  * Decisions made by the [FPSCounter].
  */

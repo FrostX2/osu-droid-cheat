@@ -11,7 +11,7 @@ osu!Arc droid is a customized offline practice/cheat build of [osu!droid](https:
 - Forced offline practice mode: blocks online play, multiplayer, and score submission while keeping local beatmaps, scores, and replays working.
 - Online account/server settings are removed from the settings screen.
 - A **Local Player → Player name** setting labels new local scores and replay metadata; it is not an online login and is never used to authenticate.
-- **Settings → Render optimization** groups frame pacing, cursor/input, and render-related visual controls. The GL redraw cap is separate from the gameplay logic rate (200/500/1000 Hz, default 500 Hz); the on-screen counter shows `latency(ms)|fps(fps)|logic update(ups)`, for example `2.0ms|120fps|500ups`.
+- **Settings → Render optimization** groups frame pacing, cursor/input, and render-related visual controls. The GL redraw cap is separate from the gameplay logic rate (200/500/1000 Hz, default 500 Hz); the on-screen counter shows `latency(ms)|fps|ups`, for example `2.0ms|120fps|500ups`.
 - Aggressive thread priority, sustained-performance mode, separate update/draw scheduling, and unbuffered touch are opt-in. **Refresh cursor before drawing** uses the latest raw touch coordinates for display-only placement on the GLES render thread; hit detection and replay data still use the normal update/input path.
 - Vulkan Lab-only controls are shown as unavailable in this build. A device/system layer may translate GLES to Vulkan, but this app does not expose its own Vulkan backend selector.
 

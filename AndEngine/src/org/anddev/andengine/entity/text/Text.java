@@ -39,7 +39,7 @@ public class Text extends RectangularShape {
 	private String[] mLines;
 	private int[] mWidths;
 
-	private final Font mFont;
+	private Font mFont;
 
 	private int mMaximumLineWidth;
 
@@ -117,6 +117,16 @@ public class Text extends RectangularShape {
 		this.mTextTextureBuffer.update(font, lines);
 		this.updateVertexBuffer();
 	}
+    /**
+     * Sets a new font for this text entity and rebuilds the vertex buffers.
+     * Must be called from the update thread.
+     *
+     * @param pFont The new font to use.
+     */
+    public void setFont(final Font pFont) {
+        this.mFont = pFont;
+        this.updateText(this.mText);
+    }
 
 	// ===========================================================
 	// Getter & Setter
