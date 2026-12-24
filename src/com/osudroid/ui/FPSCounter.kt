@@ -59,6 +59,7 @@ class FPSCounter : UIText() {
     //region Display logic
 
     private var lastDisplayedFps = 0
+    private var lastDisplayedUps = 0
     private var lastDisplayedFrameTime = 0f
 
     private var timeSinceLastUpdate = 0f
@@ -202,6 +203,7 @@ class FPSCounter : UIText() {
         }
 
         val displayedFps = displayedFpsCount.roundToInt()
+        val displayedUps = updateClock.framesPerSecond.roundToInt()
         val isHighPrecision = displayedFrameTime < 0.01f
         val displayedMs = displayedFrameTime * 1000
 
@@ -211,20 +213,24 @@ class FPSCounter : UIText() {
             displayedMs.roundToInt().toFloat()
         }
 
-        if (!hasSignificantChanges && displayedFps == lastDisplayedFps && roundedFrameTime == lastDisplayedFrameTime) {
+        if (!hasSignificantChanges && displayedFps == lastDisplayedFps &&
+            displayedUps == lastDisplayedUps && roundedFrameTime == lastDisplayedFrameTime
+        ) {
             return
         }
 
         timeSinceLastUpdate = 0f
         lastDisplayedFps = displayedFps
+        lastDisplayedUps = displayedUps
         lastDisplayedFrameTime = roundedFrameTime
 
         stringBuilder.setLength(0)
 
         formatter.format(
-            "%.${if (isHighPrecision) "1" else "0"}f ms | %d FPS",
+            "%.${if (isHighPrecision) "1" else "0"}fms|%dFPS|%dUPS",
             displayedMs,
-            displayedFps
+            displayedFps,
+            displayedUps
         )
 
         text = stringBuilder.toString()
@@ -234,9 +240,9 @@ class FPSCounter : UIText() {
 
     private fun updateAimFPS(): Boolean {
         val refreshRate = getGlobal().mainActivity.refreshRate
-
-        val newAimFPS = if (updateClock.throttling && updateClock.maximumUpdateHz > 0) {
-            min(updateClock.maximumUpdateHz, refreshRate)
+        val redrawCap = Config.getFrameLimiter().targetFps
+        val newAimFPS = if (redrawCap > 0) {
+            min(redrawCap.toFloat(), refreshRate)
         } else {
             refreshRate
         }
@@ -282,6 +288,7 @@ class FPSCounter : UIText() {
         displayedFpsCount = 0f
         displayedFrameTime = 0f
         lastDisplayedFps = 0
+        lastDisplayedUps = 0
         lastDisplayedFrameTime = 0f
         timeSinceLastUpdate = 0f
         isDisplayed = false
