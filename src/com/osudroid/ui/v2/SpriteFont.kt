@@ -15,9 +15,12 @@ open class SpriteFont(private val texturePrefix: StringSkinData) : UITextureText
         addChar('0' + i, i.toString())
     }
 
+    addChar(' ', "space")
     addChar('.', "comma")
     addChar('%', "percent")
     addChar('x', "x")
+    addChar('R', "R")
+    addChar('X', "X")
     addChar('d', "d")
     addChar('p', "p")
 

@@ -80,6 +80,35 @@ class ScoreMultiplierCalculatorTest {
         )
     }
 
+    @Test
+    fun `Relax does not change score multiplier`() {
+        Assert.assertEquals(
+            1.0,
+            ScoreMultiplierCalculator().calculateFor(listOf(ModRelax())),
+            1e-6
+        )
+
+        val withoutRelax = ScoreMultiplierCalculator().calculateFor(listOf(ModHardRock()))
+        val withRelax = ScoreMultiplierCalculator().calculateFor(listOf(ModHardRock(), ModRelax()))
+
+        Assert.assertEquals(withoutRelax, withRelax, 1e-6)
+    }
+
+    @Test
+    fun `Legacy Relax still reverses historical score nerf`() {
+        // Old scores were stored with the 1e-3 Relax penalty included, so migrations need to divide it out.
+        Assert.assertEquals(
+            1e-3,
+            LegacyScoreMultiplierCalculator().calculateFor(listOf(ModRelax())).toDouble(),
+            1e-6
+        )
+
+        val withoutRelax = LegacyScoreMultiplierCalculator().calculateFor(listOf(ModHardRock())).toDouble()
+        val withRelax = LegacyScoreMultiplierCalculator().calculateFor(listOf(ModHardRock(), ModRelax())).toDouble()
+
+        Assert.assertEquals(withoutRelax * 1e-3, withRelax, 1e-6)
+    }
+
     private fun calculateMultiplier(mods: Iterable<Mod>, difficulty: BeatmapDifficulty? = null) =
         TestScoreMultiplierCalculator(difficulty).calculateFor(mods)
 

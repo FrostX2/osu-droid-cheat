@@ -42,6 +42,8 @@ class LegacyScoreMultiplierCalculator @JvmOverloads constructor(difficulty: Beat
 
         // region Automation
 
+        // Legacy scores stored the total score with the historical Relax nerf already applied, so migrations must
+        // divide it back out. The current ScoreMultiplierCalculator no longer nerfs Relax.
         single<ModRelax>(1e-3f)
         single<ModAutopilot>(1e-3f)
 
