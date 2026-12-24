@@ -5,6 +5,7 @@ import com.osudroid.beatmaps.parser.BeatmapParser
 import com.osudroid.mods.ModDoubleTime
 import com.osudroid.mods.ModFlashlight
 import com.osudroid.mods.ModNoFail
+import com.osudroid.mods.ModRelax
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,5 +46,45 @@ class StandardDifficultyCalculatorTest {
         calculator.calculate(beatmap, listOf(ModFlashlight())).apply {
             Assert.assertEquals(1.600869468825618, flashlightDifficulty, 1e-5)
         }
+    }
+
+    @Test
+    fun `Test Relax does not change standard difficulty or performance`() {
+        val beatmap =
+            BeatmapParser(
+                TestResourceManager.getBeatmapFile(
+                    "YOASOBI - Love Letter (ohm002) [Please accept my overflowing emotions.]"
+                )!!
+            ).parse(true, GameMode.Standard)
+
+        val baseAttributes = calculator.calculate(beatmap)
+        val relaxAttributes = calculator.calculate(beatmap, listOf(ModRelax()))
+
+        Assert.assertEquals(baseAttributes.starRating, relaxAttributes.starRating, 0.0)
+        Assert.assertEquals(baseAttributes.aimDifficulty, relaxAttributes.aimDifficulty, 0.0)
+        Assert.assertEquals(baseAttributes.speedDifficulty, relaxAttributes.speedDifficulty, 0.0)
+        Assert.assertEquals(baseAttributes.readingDifficulty, relaxAttributes.readingDifficulty, 0.0)
+        Assert.assertEquals(baseAttributes.flashlightDifficulty, relaxAttributes.flashlightDifficulty, 0.0)
+        Assert.assertEquals(baseAttributes.speedNoteCount, relaxAttributes.speedNoteCount, 0.0)
+        Assert.assertEquals(baseAttributes.maxCombo, relaxAttributes.maxCombo)
+
+        fun createParameters() = StandardPerformanceCalculationParameters().apply {
+            maxCombo = baseAttributes.maxCombo - 10
+            countGreat = 100
+            countOk = 20
+            countMeh = 5
+            countMiss = 3
+        }
+
+        val basePerformance = StandardPerformanceCalculator(baseAttributes).calculate(createParameters())
+        val relaxPerformance = StandardPerformanceCalculator(relaxAttributes).calculate(createParameters())
+
+        Assert.assertEquals(basePerformance.total, relaxPerformance.total, 0.0)
+        Assert.assertEquals(basePerformance.aim, relaxPerformance.aim, 0.0)
+        Assert.assertEquals(basePerformance.speed, relaxPerformance.speed, 0.0)
+        Assert.assertEquals(basePerformance.accuracy, relaxPerformance.accuracy, 0.0)
+        Assert.assertEquals(basePerformance.flashlight, relaxPerformance.flashlight, 0.0)
+        Assert.assertEquals(basePerformance.reading, relaxPerformance.reading, 0.0)
+        Assert.assertEquals(basePerformance.effectiveMissCount, relaxPerformance.effectiveMissCount, 0.0)
     }
 }

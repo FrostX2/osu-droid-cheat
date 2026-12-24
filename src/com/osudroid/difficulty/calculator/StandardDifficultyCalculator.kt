@@ -16,7 +16,6 @@ import com.osudroid.difficulty.utils.DifficultyCalculationUtils
 import com.osudroid.mods.Mod
 import com.osudroid.mods.ModAutopilot
 import com.osudroid.mods.ModFlashlight
-import com.osudroid.mods.ModRelax
 import kotlin.math.cbrt
 import kotlin.math.max
 import kotlin.math.pow
@@ -114,9 +113,7 @@ class StandardDifficultyCalculator : DifficultyCalculator<StandardPlayableBeatma
             skills.add(StandardAim(mods, false))
         }
 
-        if (ModRelax::class !in beatmap.mods) {
-            skills.add(StandardSpeed(mods))
-        }
+        skills.add(StandardSpeed(mods))
 
         if (ModFlashlight::class in beatmap.mods) {
             skills.add(StandardFlashlight(mods, beatmap.hitObjects.objects.size))

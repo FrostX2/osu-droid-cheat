@@ -15,7 +15,6 @@ import com.osudroid.mods.ModAutopilot
 import com.osudroid.mods.ModFlashlight
 import com.osudroid.mods.ModNoFail
 import com.osudroid.mods.ModPrecise
-import com.osudroid.mods.ModRelax
 import com.osudroid.mods.ModScoreV2
 import com.osudroid.replay.SliderCheesePenalty
 import kotlin.math.E
@@ -84,23 +83,6 @@ class DroidPerformanceCalculator(
 
         if (this.attributes.mods.any { m -> m is ModNoFail }) {
             multiplier *= max(0.9, 1 - 0.02 * effectiveMissCount)
-        }
-
-        if (this.attributes.mods.any { m -> m is ModRelax }) {
-            // Relax scaling was made for osu!standard overall difficulty, so we need to obtain it.
-            val hitWindow = hitWindow
-            val greatWindow = hitWindow.greatWindow / this.attributes.clockRate
-            val od = (79.5 - greatWindow) / 6
-
-            // Graph: https://www.desmos.com/calculator/bc9eybdthb
-            // We use OD13.3 as maximum since it's the value at which great hit window becomes 0.
-            val okMultiplier = 0.75 * max(0.0, if (od > 0) 1 - od / 13.33 else 1.0)
-            val mehMultiplier = max(0.0, if (od > 0) 1 - (od / 13.33).pow(5) else 1.0)
-
-            // As we're adding 100s and 50s to an approximated number of combo breaks, the result can be higher
-            // than total hits in specific scenarios (which breaks some calculations), so we need to clamp it.
-            effectiveMissCount =
-                min(effectiveMissCount + countOk * okMultiplier + countMeh * mehMultiplier, totalHits.toDouble())
         }
 
         aimEstimatedSliderBreaks = calculateEstimatedSliderBreaks(this.attributes.aimTopWeightedSliderFactor)
@@ -226,7 +208,7 @@ class DroidPerformanceCalculator(
     }
 
     private fun calculateAccuracyValue() = attributes.run {
-        if (mods.any { it is ModRelax } || totalSuccessfulHits == 0) {
+        if (totalSuccessfulHits == 0) {
             return@run 0.0
         }
 

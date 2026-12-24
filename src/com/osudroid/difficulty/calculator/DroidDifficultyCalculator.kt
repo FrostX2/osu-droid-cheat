@@ -21,7 +21,6 @@ import com.osudroid.mods.ModAutopilot
 import com.osudroid.mods.ModFlashlight
 import com.osudroid.mods.ModFreezeFrame
 import com.osudroid.mods.ModPrecise
-import com.osudroid.mods.ModRelax
 import com.osudroid.mods.ModReplayV6
 import com.osudroid.mods.ModScoreV2
 import com.osudroid.mods.ModTraceable
@@ -97,14 +96,12 @@ class DroidDifficultyCalculator : DifficultyCalculator<DroidPlayableBeatmap, Dro
             skills.add(DroidAim(mods, false))
         }
 
-        if (ModRelax::class !in beatmap.mods) {
-            // Tap skills depend on rhythm skill, so we put it first
-            skills.add(DroidRhythm(mods))
-            skills.add(DroidTap(mods, true))
+        // Tap skills depend on rhythm skill, so we put it first
+        skills.add(DroidRhythm(mods))
+        skills.add(DroidTap(mods, true))
 
-            if (forReplay) {
-                skills.add(DroidTap(mods, false))
-            }
+        if (forReplay) {
+            skills.add(DroidTap(mods, false))
         }
 
         if (ModFlashlight::class in beatmap.mods) {

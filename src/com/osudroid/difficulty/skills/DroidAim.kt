@@ -10,7 +10,6 @@ import com.osudroid.difficulty.utils.DifficultyCalculationUtils
 import com.osudroid.math.Interpolation
 import com.osudroid.mods.Mod
 import com.osudroid.mods.ModAutopilot
-import com.osudroid.mods.ModRelax
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.log10
@@ -131,11 +130,6 @@ class DroidAim(
         val currentSnapDifficulty = (0.02275 * 10.0.pow(0.63)).pow((0.8 - 1) / 0.63) * snapDifficulty.pow(0.8)
 
         combinedSnapDifficulty = DifficultyCalculationUtils.norm(combinedSnapNormExponent, currentSnapDifficulty, agilityDifficulty)
-
-        if (mods.any { it is ModRelax }) {
-            combinedSnapDifficulty *= 0.75
-            flowDifficulty *= 0.6
-        }
 
         val totalDifficulty = combinedSnapDifficulty * pSnap + flowDifficulty * pFlow
 

@@ -5,6 +5,7 @@ import com.osudroid.ui.v2.SpriteFont
 import com.rian.framework.RollingDoubleCounter
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.DifficultyAlgorithm
+import ru.nsu.ccfit.zuev.osu.game.GameHelper
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.skins.OsuSkin
 import kotlin.math.roundToInt
@@ -46,6 +47,7 @@ class HUDPPCounter : HUDElement() {
     }
 
     private fun updateText() {
-        sprite.text = "${value}${if (Config.getDifficultyAlgorithm() == DifficultyAlgorithm.droid) "dpp" else "pp"}"
+        val relaxMarker = if (GameHelper.isRelax()) " RX " else ""
+        sprite.text = "$value$relaxMarker${if (Config.getDifficultyAlgorithm() == DifficultyAlgorithm.droid) "dpp" else "pp"}"
     }
 }

@@ -7,7 +7,6 @@ import com.osudroid.difficulty.utils.DifficultyCalculationUtils
 import com.osudroid.math.Interpolation
 import com.osudroid.mods.Mod
 import com.osudroid.mods.ModAutopilot
-import com.osudroid.mods.ModRelax
 import kotlin.math.log10
 import kotlin.math.min
 import kotlin.math.pow
@@ -69,9 +68,7 @@ class DroidReading(
     private fun calculateAdjustedDifficulty(current: DroidDifficultyHitObject): Double {
         var difficulty = DroidReadingEvaluator.evaluateDifficultyOf(current, mods)
 
-        if (mods.any { it is ModRelax }) {
-            difficulty *= 0.4
-        } else if (mods.any { it is ModAutopilot }) {
+        if (mods.any { it is ModAutopilot }) {
             difficulty *= 0.1
         }
 

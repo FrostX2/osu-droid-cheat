@@ -4,7 +4,6 @@ import com.osudroid.difficulty.DroidDifficultyHitObject
 import com.osudroid.difficulty.evaluators.DroidFlashlightEvaluator
 import com.osudroid.mods.Mod
 import com.osudroid.mods.ModAutopilot
-import com.osudroid.mods.ModRelax
 import kotlin.math.min
 import kotlin.math.pow
 
@@ -51,9 +50,7 @@ class DroidFlashlight(
     private fun calculateAdjustedDifficulty(current: DroidDifficultyHitObject): Double {
         var difficulty = DroidFlashlightEvaluator.evaluateDifficultyOf(current, mods).pow(0.9)
 
-        if (mods.any { it is ModRelax }) {
-            difficulty *= 0.7
-        } else if (mods.any { it is ModAutopilot }) {
+        if (mods.any { it is ModAutopilot }) {
             difficulty *= 0.4
         }
 

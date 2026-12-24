@@ -9,7 +9,6 @@ import com.osudroid.difficulty.utils.DifficultyCalculationUtils
 import com.osudroid.math.Interpolation
 import com.osudroid.mods.Mod
 import com.osudroid.mods.ModAutopilot
-import com.osudroid.mods.ModRelax
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.log10
@@ -121,11 +120,6 @@ class StandardAim(
 
         val pSnap = calculateSnapFlowProbability(flowDifficulty / combinedSnapDifficulty)
         val pFlow = 1 - pSnap
-
-        if (mods.any { it is ModRelax }) {
-            combinedSnapDifficulty *= 0.75
-            flowDifficulty *= 0.6
-        }
 
         val totalDifficulty = combinedSnapDifficulty * pSnap + flowDifficulty * pFlow
 

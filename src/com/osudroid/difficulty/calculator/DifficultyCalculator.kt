@@ -22,7 +22,7 @@ abstract class DifficultyCalculator<TBeatmap : PlayableBeatmap, TObject : Diffic
      * [Mod]s that can alter the star rating when they are used in calculation with one or more [Mod]s.
      */
     protected open val difficultyAdjustmentMods = setOf(
-        ModRelax::class, ModAutopilot::class, ModEasy::class, ModReallyEasy::class,
+        ModAutopilot::class, ModEasy::class, ModReallyEasy::class,
         ModMirror::class, ModHardRock::class, ModHidden::class, ModFlashlight::class,
         ModDifficultyAdjust::class, ModRateAdjust::class, ModTimeRamp::class
     )

@@ -14,7 +14,6 @@ import com.osudroid.math.Interpolation
 import com.osudroid.mods.ModAutopilot
 import com.osudroid.mods.ModFlashlight
 import com.osudroid.mods.ModNoFail
-import com.osudroid.mods.ModRelax
 import com.osudroid.mods.ModScoreV2
 import com.osudroid.mods.ModTraceable
 import kotlin.math.exp
@@ -65,18 +64,6 @@ class StandardPerformanceCalculator(
 
         if (this.attributes.mods.any { m -> m is ModNoFail }) {
             multiplier *= max(0.9, 1 - 0.02 * effectiveMissCount)
-        }
-
-        if (this.attributes.mods.any { m -> m is ModRelax }) {
-            // Graph: https://www.desmos.com/calculator/bc9eybdthb
-            // We use OD13.3 as maximum since it's the value at which great hit window becomes 0.
-            val okMultiplier = 0.75 * max(0.0, if (overallDifficulty > 0) 1 - overallDifficulty / 13.33 else 1.0)
-            val mehMultiplier = max(0.0, if (overallDifficulty > 0) 1 - (overallDifficulty / 13.33).pow(5) else 1.0)
-
-            // As we're adding 100s and 50s to an approximated number of combo breaks, the result can be higher
-            // than total hits in specific scenarios (which breaks some calculations), so we need to clamp it.
-            effectiveMissCount =
-                min(effectiveMissCount + countOk * okMultiplier + countMeh * mehMultiplier, totalHits.toDouble())
         }
 
         aimEstimatedSliderBreaks = calculateEstimatedSliderBreaks(this.attributes.aimTopWeightedSliderFactor)
@@ -146,7 +133,7 @@ class StandardPerformanceCalculator(
     }
 
     private fun calculateSpeedValue(): Double {
-        if (attributes.mods.any { it is ModRelax } || speedDeviation == Double.POSITIVE_INFINITY) {
+        if (speedDeviation == Double.POSITIVE_INFINITY) {
             return 0.0
         }
 
@@ -179,10 +166,6 @@ class StandardPerformanceCalculator(
     }
 
     private fun calculateAccuracyValue() = attributes.run {
-        if (mods.any { it is ModRelax }) {
-            return@run 0.0
-        }
-
         // This percentage only considers HitCircles of any value - in this part of the calculation we focus on hitting the timing hit window.
         val hitObjectWithAccuracyCount = hitCircleCount + if (mods.any { it is ModScoreV2 }) sliderCount else 0
 
