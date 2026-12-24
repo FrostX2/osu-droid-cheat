@@ -203,7 +203,8 @@ class FPSCounter : UIText() {
         }
 
         val displayedFps = displayedFpsCount.roundToInt()
-        val displayedUps = Config.getLogicUpdateRate()
+        // Measured from the update clock so this reflects actual update calls, not the configured limit.
+        val displayedUps = updateClock.framesPerSecond.roundToInt()
         val isHighPrecision = displayedFrameTime < 0.01f
         val displayedMs = displayedFrameTime * 1000
 
